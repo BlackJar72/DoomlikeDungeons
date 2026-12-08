@@ -42,7 +42,7 @@ public class DLDungeonStructure extends Structure {
 
 
         final Structure.GenerationStub stub = new Structure.GenerationStub(center, (structurePiecesBuilder) -> {
-            DLDungeons.LOGGER.info("Generating dungeon at block [{},{}]", chunkCenterX, chunkCenterZ);
+            DLDungeons.LOGGER.debug("Generating dungeon at block [{},{}]", chunkCenterX, chunkCenterZ);
             // Generate dungeon plan.
             final Dungeon dungeon;
             try {
