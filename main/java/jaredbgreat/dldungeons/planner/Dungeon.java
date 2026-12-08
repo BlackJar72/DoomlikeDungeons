@@ -2,6 +2,7 @@ package jaredbgreat.dldungeons.planner;
 
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Random;
 
@@ -13,6 +14,7 @@ import java.util.Random;
 import jaredbgreat.dldungeons.ConfigHandler;
 import jaredbgreat.dldungeons.Difficulty;
 import jaredbgreat.dldungeons.DoomlikeDungeons;
+import jaredbgreat.dldungeons.EntranceStyle;
 import jaredbgreat.dldungeons.api.DLDEvent;
 import jaredbgreat.dldungeons.builder.RegisteredBlock;
 import jaredbgreat.dldungeons.pieces.Spawner;
@@ -31,6 +33,7 @@ import jaredbgreat.dldungeons.themes.BiomeSets;
 import jaredbgreat.dldungeons.themes.Degree;
 import jaredbgreat.dldungeons.themes.Sizes;
 import jaredbgreat.dldungeons.themes.Theme;
+import jaredbgreat.dldungeons.themes.ThemeType;
 import jaredbgreat.dldungeons.util.cache.Coords;
 import jaredbgreat.dldungeons.util.cache.IHaveCoords;
 import jaredbgreat.dldungeons.util.math.SpatialHash;
@@ -64,6 +67,9 @@ public class Dungeon implements IHaveCoords {
 	public int numNodes;    
 	public int roomCount;
 	public int entrancePref;
+	
+	private static final int MIN_HEIGHT = 15;
+	private static final int MAX_HEIGHT = 80;
 	
 	public int baseHeight;  // Default floor height for the dungeon
 	public int numEntrances = 0;
@@ -189,6 +195,7 @@ public class Dungeon implements IHaveCoords {
 			for(Room room : rooms) {
 				room.addChests(this);
 			}
+			scaleSpawners();
 		}
 		DoomlikeDungeons.profiler.endTask("Layout dungeon (rough draft)");
 		DoomlikeDungeons.profiler.startTask("Fixing room contents");
@@ -210,28 +217,43 @@ public class Dungeon implements IHaveCoords {
 	 * of type Degree.
 	 */
 	private void applyTheme() {
-		if(ConfigHandler.allHuge) {
-			size  	= Sizes.HUGE;
-		} else {
-			size   	= theme.sizes.select(random);
-		}
-		outside 	= theme.outside.select(random);
-		liquids	 	= theme.liquids.select(random);
-		subrooms 	= theme.subrooms.select(random);
-		islands	 	= theme.islands.select(random);
-		pillars	 	= theme.pillars.select(random);
-		symmetry 	= theme.symmetry.select(random);
-		variability = theme.variability.select(random);
+		size		= ConfigHandler.dungeonSize.select(theme.sizes, random);
+		outside 	= ConfigHandler.openRooms.select(theme.outside, random);
+		liquids	 	= ConfigHandler.pools.select(theme.liquids, random);
+		subrooms 	= ConfigHandler.sideDoors.select(theme.subrooms, random);
+		islands	 	= ConfigHandler.miniRooms.select(theme.islands, random);
+		pillars	 	= ConfigHandler.pillars.select(theme.pillars, random);
+		symmetry 	= ConfigHandler.symmetry.select(theme.symmetry, random);
+		variability = ConfigHandler.blockVariety.select(theme.variability, random);
 		degeneracy	= theme.degeneracy.select(random);
-		complexity	= theme.complexity.select(random);
-		verticle	= theme.verticle.select(random);
+		complexity	= ConfigHandler.complexity.select(theme.complexity, random);
+		verticle	= ConfigHandler.heightChanges.select(theme.verticle, random);
 		entrances	= theme.entrances.select(random);
-		fences		= theme.fences.select(random);
-		naturals    = theme.naturals.select(random);
-		baseHeight  = random.nextInt(theme.maxY - theme.minY) + theme.minY;
+		fences		= ConfigHandler.fences.select(theme.fences, random);
+		naturals    = ConfigHandler.caves.select(theme.naturals, random);
+		baseHeight  = applyDepth(random.nextInt(theme.maxY - theme.minY) + theme.minY);
 		lootCat     = LootHandler.getLootHandler().getCategory(theme.lootCat);
 		if(lootCat == null) {
 			lootCat = LootHandler.getLootHandler().getCategory("chest.cfg");
+		}
+	}
+
+
+	private int applyDepth(int height) {
+		boolean underwater = theme.type.contains(ThemeType.WATER) && !ConfigHandler.oceanAboveWater;
+		int depth = underwater ? Math.max(ConfigHandler.dungeonDepth, 0) : ConfigHandler.dungeonDepth;
+		return Math.max(Math.min(height, MIN_HEIGHT), Math.min(height - depth, Math.max(height, MAX_HEIGHT)));
+	}
+
+
+	private void scaleSpawners() {
+		int total = 0;
+		for(Room room : rooms) {
+			total += room.spawners.size();
+			if(ConfigHandler.spawnerAmount < 1.0f) room.thinSpawners(this);
+		}
+		for(float extra = total * (ConfigHandler.spawnerAmount - 1.0f); (extra > 0.0f) && (random.nextFloat() < extra); extra--) {
+			rooms.get(random.nextInt(rooms.realSize()) + 1).addSpawner(this);
 		}
 	}
 	
@@ -242,11 +264,13 @@ public class Dungeon implements IHaveCoords {
 	private void makeNodes() {	
 		//DoomlikeDungeons.profiler.startTask("Creating Node Rooms");
 		int i = 0;
-		while(i < numNodes) {
+		for(int tries = 0; i < numNodes && (i == 0 || tries < 1000); tries++) {
 			nodes[i] = new Node(random.nextInt(size.width), baseHeight, 
 					random.nextInt(size.width), random, this);
 			if(nodes[i].hubRoom != null) ++i;
 		}
+		numNodes = i;
+		nodes = Arrays.copyOf(nodes, numNodes);
 		//DoomlikeDungeons.profiler.endTask("Creating Node Rooms");
 	}
 	
@@ -515,7 +539,7 @@ public class Dungeon implements IHaveCoords {
 	 * a degree of NONE by the dungeons theme. 
 	 */
 	private void addAnEntrance() {
-		if(theme.entrances.never()) return;
+		if(theme.entrances.never() || (ConfigHandler.entranceStyle == EntranceStyle.NONE)) return;
 		int which = random.nextInt(nodes.length);
 		Room it   = nodes[which].hubRoom;
 		it.chests.clear();

@@ -6,11 +6,14 @@ package jaredbgreat.dldungeons.themes;
  */		
 
 
+import jaredbgreat.dldungeons.ConfigHandler;
 import jaredbgreat.dldungeons.builder.RegisteredBlock;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.BiomeDictionary.Type;
@@ -190,6 +193,13 @@ public class Theme {
 		allMobs[2] = printListDebug(bruteMobs);
 		allMobs[3] = printListDebug(eliteMobs);
 		allMobs[4] = printListDebug(bossMobs);
+	}
+
+
+	public List<String> getMobs(int level) {
+		return allMobs[level].stream()
+				.filter(mob -> !ConfigHandler.disabledMobs.contains(ConfigHandler.mobName(mob)))
+				.collect(Collectors.toList());
 	}
 	
 	

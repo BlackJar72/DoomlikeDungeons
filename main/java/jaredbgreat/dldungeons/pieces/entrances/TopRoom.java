@@ -5,6 +5,8 @@ package jaredbgreat.dldungeons.pieces.entrances;
  * Copyright (c) 2014-2018 Jared Blackburn
  */	
 
+import jaredbgreat.dldungeons.ConfigHandler;
+import jaredbgreat.dldungeons.EntranceStyle;
 import jaredbgreat.dldungeons.builder.RegisteredBlock;
 import jaredbgreat.dldungeons.planner.Dungeon;
 import net.minecraft.block.Block;
@@ -47,7 +49,8 @@ public class TopRoom extends AbstractEntrance {
 		//DoomlikeDungeons.profiler.endTask("Generating Top Room Numbers (TopRoom)");
 		
 		// Build a small building over the entrance
-		if(dungeon.random.nextBoolean() || dungeon.degeneracy.use(dungeon.random)) 
+		boolean ruin = dungeon.random.nextBoolean() || dungeon.degeneracy.use(dungeon.random);
+		if((ConfigHandler.entranceStyle == EntranceStyle.RUIN) || (ruin && (ConfigHandler.entranceStyle != EntranceStyle.BUILDING)))
 			buildRuin(dungeon, world);
 		else buidBuilding(dungeon, world);
 			
@@ -275,7 +278,8 @@ public class TopRoom extends AbstractEntrance {
 		int side = dungeon.random.nextInt(4);
 		for(int i = bottom; i < top; i++) {
 			int sx, sz;
-			RegisteredBlock.place(world, wx, i, wz, dungeon.wallBlock1);
+			if(ConfigHandler.stairPillar) RegisteredBlock.place(world, wx, i, wz, dungeon.wallBlock1);
+			else RegisteredBlock.deleteBlock(world, wx, i, wz);
 			switch (side) {
 			case 0:
 				RegisteredBlock.placeBlock(world, wx+1, i, wz,   STAIR_SLAB, 0, 3);

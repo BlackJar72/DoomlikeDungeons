@@ -22,8 +22,10 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 import net.minecraft.block.Block;
@@ -33,6 +35,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
  
 
@@ -73,7 +76,6 @@ public final class ConfigHandler {
 	private static final boolean EASY_FIND  = true;	
 	private static final boolean SINGLE_ENTRANCE = true;
 	private static final boolean BIG_HUBS  = false;	
-	private static final boolean ALL_HUGE  = false;	
 
 	private static final boolean DISABLE_API = false;
 	private static final boolean NO_MOB_CHANGES = false;
@@ -93,7 +95,30 @@ public final class ConfigHandler {
 	public    static boolean easyFind = EASY_FIND;
 	public    static boolean singleEntrance = SINGLE_ENTRANCE;
 	public    static boolean bigHubs = BIG_HUBS;
-	public    static boolean allHuge = ALL_HUGE;
+	public    static DungeonSize dungeonSize = DungeonSize.MIXED;
+	public    static float roomSize = 1.0f;
+	public    static float roomHeight = 1.0f;
+	public    static boolean oceanAboveWater = false;
+	public    static int dungeonDepth = 0;
+	public    static float spawnerAmount = 1.0f;
+	public    static float chestAmount = 1.0f;
+	public    static EntranceStyle entranceStyle = EntranceStyle.RANDOM;
+	public    static boolean stairPillar = true;
+	public    static Set<String> disabledThemes = new HashSet<>();
+	public    static Set<String> disabledMobs = new HashSet<>();
+	public    static boolean ceilingSpawners = true;
+	
+	public    static StyleAmount caves = StyleAmount.THEME;
+	public    static StyleAmount pools = StyleAmount.THEME;
+	public    static StyleAmount pillars = StyleAmount.THEME;
+	public    static StyleAmount miniRooms = StyleAmount.THEME;
+	public    static StyleAmount sideDoors = StyleAmount.THEME;
+	public    static StyleAmount openRooms = StyleAmount.THEME;
+	public    static StyleAmount fences = StyleAmount.THEME;
+	public    static StyleAmount heightChanges = StyleAmount.THEME;
+	public    static StyleAmount symmetry = StyleAmount.THEME;
+	public    static StyleAmount complexity = StyleAmount.THEME;
+	public    static StyleAmount blockVariety = StyleAmount.THEME;
 	
 	
 	public    static boolean announceCommands = DEFAULT_ANNOUNCE_COMMANDS;
@@ -199,10 +224,49 @@ public final class ConfigHandler {
 				.getBoolean(BIG_HUBS);
 		Logging.logInfo("Hub room (entrances and boss rooms) will have high ceiling? " + bigHubs);
 		
-		allHuge = config.get("General", "AllHuge", ALL_HUGE, 
-				"If true all the dungeons will be in the huge catagory.")
-				.getBoolean(ALL_HUGE);
-		Logging.logInfo("All dungeon will be huge? " + allHuge);
+		Property allHuge = config.getCategory(Configuration.CATEGORY_GENERAL).remove("AllHuge");
+		dungeonSize = getEnum(config, "General", "DungeonSize",
+				(allHuge != null) && allHuge.getBoolean() ? DungeonSize.HUGE : DungeonSize.MIXED,
+				"MIXED lets each dungeon's theme pick a size.");
+
+		roomSize = config.getFloat("RoomSize", "General", 1.0f, 0.5f, 3.0f,
+				"Multiplies how wide rooms are. Bigger rooms means fewer of them.");
+
+		roomHeight = config.getFloat("RoomHeight", "General", 1.0f, 0.5f, 3.0f,
+				"Multiplies how tall rooms are. Very tall rooms can poke out of the ground.");
+
+		oceanAboveWater = config.getBoolean("OceanDungeonsAboveWater", "General", false,
+				"If true, RoomHeight and DungeonDepth can push ocean dungeons above the water.");
+
+		dungeonDepth = config.getInt("DungeonDepth", "General", 0, -50, 50,
+				"Moves dungeons down by this many blocks. Negative numbers move them up.");
+
+		spawnerAmount = config.getFloat("SpawnerAmount", "General", 1.0f, 0.0f, 5.0f,
+				"Multiplies how many spawners dungeons have. Boss rooms keep their boss unless this is 0.");
+
+		chestAmount = config.getFloat("ChestAmount", "General", 1.0f, 0.0f, 5.0f,
+				"Multiplies how many chests dungeons have. Boss rooms keep their treasure unless this is 0.");
+
+		entranceStyle = getEnum(config, "General", "EntranceStyle", EntranceStyle.RANDOM,
+				"The way into dungeons. RANDOM only picks BUILDING or RUIN if EasyFind is on.");
+
+		stairPillar = config.getBoolean("StairPillar", "General", true,
+				"If false, entrance stairs don't have a pillar down the middle.");
+
+		disabledThemes.clear();
+		for(String name : config.getStringList("DisabledThemes", "General", new String[0],
+				"Themes to turn off, named like the files in the themes folder.")) {
+			disabledThemes.add(themeName(name));
+		}
+
+		disabledMobs.clear();
+		for(String name : config.getStringList("DisabledMobs", "General", new String[0],
+				"Mobs that won't get spawners, like minecraft:creeper.")) {
+			disabledMobs.add(mobName(name));
+		}
+
+		ceilingSpawners = config.getBoolean("CeilingSpawners", "General", true,
+				"If false, spawners are never placed on ceilings.");
 		
 		singleEntrance = config.get("General", "SingleEntrances", SINGLE_ENTRANCE, 
 				"If true all dungeons will exactly one entrance (if the theme allows entrances), "
@@ -235,6 +299,21 @@ public final class ConfigHandler {
 		processBiomeExclusions(neverInBiomes);
 		
 		
+		config.addCustomCategoryComment("Style",
+				"How much of each feature dungeons have. THEME leaves it up to the dungeon's theme.");
+		caves = getEnum(config, "Style", "Caves", StyleAmount.THEME, "Cave-like rooms.");
+		pools = getEnum(config, "Style", "Pools", StyleAmount.THEME, "Pools of water, lava or other blocks.");
+		pillars = getEnum(config, "Style", "Pillars", StyleAmount.THEME, "Pillars inside rooms.");
+		miniRooms = getEnum(config, "Style", "MiniRooms", StyleAmount.THEME, "Small rooms inside bigger rooms.");
+		sideDoors = getEnum(config, "Style", "SideDoors", StyleAmount.THEME, "Extra doors that can lead to side rooms.");
+		openRooms = getEnum(config, "Style", "OpenRooms", StyleAmount.THEME, "Rooms without walls or a ceiling.");
+		fences = getEnum(config, "Style", "Fences", StyleAmount.THEME, "Fences around open rooms.");
+		heightChanges = getEnum(config, "Style", "HeightChanges", StyleAmount.THEME, "Raised and sunken floors. Also makes rooms taller.");
+		symmetry = getEnum(config, "Style", "Symmetry", StyleAmount.THEME, "Rooms that mirror themselves.");
+		complexity = getEnum(config, "Style", "Complexity", StyleAmount.THEME, "How much is built inside rooms.");
+		blockVariety = getEnum(config, "Style", "BlockVariety", StyleAmount.THEME, "Rooms that use different blocks from the rest of the dungeon.");
+
+
 		// API Stuff
 		config.addCustomCategoryComment("API", "Turns some API calls on or off");
 		disableAPI = config.get("API", "DisableApiCalls", DISABLE_API, 
@@ -331,6 +410,26 @@ public final class ConfigHandler {
 	}
 	
 	
+	public static String themeName(String name) {
+		return name.trim().toLowerCase(Locale.ROOT).replace(".cfg", "");
+	}
+
+
+	public static String mobName(String name) {
+		return new ResourceLocation(name.trim()).toString();
+	}
+
+
+	private static <E extends Enum<E>> E getEnum(Configuration config, String category, String key, E fallback, String comment) {
+		E[] values = fallback.getDeclaringClass().getEnumConstants();
+		String name = config.get(category, key, fallback.name(), comment + " " + Arrays.toString(values)).getString();
+		for(E value : values) {
+			if(value.name().equalsIgnoreCase(name.trim())) return value;
+		}
+		return fallback;
+	}
+
+
 	/**
 	 * This will reload the config data; really just 
 	 * wraps init.

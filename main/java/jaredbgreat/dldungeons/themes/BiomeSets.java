@@ -7,6 +7,8 @@ package jaredbgreat.dldungeons.themes;
  */	
 
 
+import jaredbgreat.dldungeons.ConfigHandler;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Random;
@@ -489,6 +491,9 @@ public class BiomeSets {
 				remove.add(theme);
 			}
 			if(theme.biomebl.contains(biome)) {				
+				remove.add(theme);
+			}
+			if(ConfigHandler.disabledThemes.contains(ConfigHandler.themeName(theme.name))) {
 				remove.add(theme);
 			}
 		}
