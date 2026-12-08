@@ -280,15 +280,16 @@ public class MapMatrix {
                     }
 
                     // Upper parts of the room
+                    boolean solidWall = isWall(i, j) && touchesSolidRoom(dungeon, i, j);
                     if (!theRoom.sky
-                            && noHighDegenerate(theRoom, shiftX + i, ceilY[i][j] + 1, shiftZ + j, world))
+                            && (solidWall || noHighDegenerate(theRoom, shiftX + i, ceilY[i][j] + 1, shiftZ + j, world)))
                         RegisteredBlock.place(world, shiftX + i, ceilY[i][j] + 1, shiftZ + j, theRoom.cielingBlock);
 
                     for (int k = roomBottom(i, j); k <= ceilY[i][j]; k++)
                         if (!(isWall(i, j) || isPillar(i, j))) {
                             RegisteredBlock.deleteBlock(world, shiftX + i, k, shiftZ + j,
                                     theRoom.airBlock);
-                        } else if(isWall(i, j) && noHighDegenerate(theRoom, shiftX + i, k, shiftZ + j, world))
+                        } else if(solidWall || (isWall(i, j) && noHighDegenerate(theRoom, shiftX + i, k, shiftZ + j, world)))
                             RegisteredBlock.place(world, shiftX + i, k, shiftZ + j, theRoom.wallBlock1);
                         else if(noHighDegenerate(theRoom, shiftX + i, k, shiftZ + j, world))
                             RegisteredBlock.place(world, shiftX + i, k, shiftZ + j, theRoom.pillarBlock);
@@ -335,6 +336,17 @@ public class MapMatrix {
      */
     private boolean noHighDegenerate(Room theRoom, int x, int y, int z, WorldGenLevel world) {
         return !(theRoom.degenerate && world.getBlockState(new BlockPos(x, y, z)).isAir());
+    }
+
+
+    private boolean touchesSolidRoom(Dungeon dungeon, int x, int z) {
+        for (int i = Math.max(0, x - 1); i <= Math.min(room.length - 1, x + 1); i++)
+            for (int j = Math.max(0, z - 1); j <= Math.min(room.length - 1, z + 1); j++)
+                if (room[i][j] != 0 && !isWall(i, j)) {
+                    Room neighbor = dungeon.rooms.get(room[i][j]);
+                    if (!neighbor.degenerate && !neighbor.sky) return true;
+                }
+        return false;
     }
 
 

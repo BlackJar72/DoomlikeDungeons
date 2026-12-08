@@ -36,6 +36,7 @@ public class SpawnerCounter {
 	
 	
 	public void fixSpawners(Dungeon dungeon, RandomSource random) {
+		if(list.isEmpty()) return;
 		int targetNum = dungeonSize / Difficulty.getDifficulty().blocksPerSpawner;
 		targetNum = (int) (((float)targetNum *
 				(1.0f + (Math.max(-2f, Math.min(2f, (random.nextGaussian()))) / 10.0f))));

@@ -7,6 +7,8 @@ package jaredbgreat.dldungeons.pieces.entrances;
 
 
 import jaredbgreat.dldungeons.builder.RegisteredBlock;
+import jaredbgreat.dldungeons.config.Config;
+import jaredbgreat.dldungeons.config.EntranceStyle;
 import jaredbgreat.dldungeons.planner.Dungeon;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
@@ -50,7 +52,8 @@ public class TopRoom extends AbstractEntrance {
 		//DoomlikeDungeons.profiler.endTask("Generating Top Room Numbers (TopRoom)");
 		
 		// Build a small building over the entrance
-		if(dungeon.random.nextBoolean() || dungeon.degeneracy.use(dungeon.random)) 
+		boolean ruin = dungeon.random.nextBoolean() || dungeon.degeneracy.use(dungeon.random);
+		if(Config.entranceStyle == EntranceStyle.RUIN || (ruin && Config.entranceStyle != EntranceStyle.BUILDING))
 			buildRuin(dungeon, world);
 		else buidBuilding(dungeon, world);
 			
@@ -287,7 +290,8 @@ public class TopRoom extends AbstractEntrance {
 		int side = dungeon.random.nextInt(4);
 		for(int i = bottom; i < top; i++) {
 			int sx, sz;
-			RegisteredBlock.place(world, wx, i, wz, dungeon.wallBlock1);
+			if(Config.stairPillar) RegisteredBlock.place(world, wx, i, wz, dungeon.wallBlock1);
+			else RegisteredBlock.deleteBlock(world, wx, i, wz);
 			BlockState uslab = STAIR_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP);
 			BlockState lslab = STAIR_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.BOTTOM);
 			switch (side) {

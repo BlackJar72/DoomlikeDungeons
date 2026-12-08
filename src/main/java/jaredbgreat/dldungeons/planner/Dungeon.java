@@ -3,6 +3,7 @@ package jaredbgreat.dldungeons.planner;
 
 import jaredbgreat.dldungeons.builder.RegisteredBlock;
 import jaredbgreat.dldungeons.config.Config;
+import jaredbgreat.dldungeons.config.EntranceStyle;
 import jaredbgreat.dldungeons.pieces.Spawner;
 import jaredbgreat.dldungeons.pieces.chests.Chest;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +18,7 @@ import jaredbgreat.dldungeons.rooms.RoomList;
 import jaredbgreat.dldungeons.themes.Degree;
 import jaredbgreat.dldungeons.themes.Sizes;
 import jaredbgreat.dldungeons.themes.Theme;
+import jaredbgreat.dldungeons.themes.ThemeType;
 import jaredbgreat.dldungeons.util.cache.Coords;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -27,6 +29,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraftforge.fml.Logging;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -181,6 +184,9 @@ public class Dungeon {
 
     public ResourceLocation lootCat;
 
+    private static final int MIN_HEIGHT = 15;
+    private static final int MAX_HEIGHT = 80;
+
     private static ResourceLocation parseLootCat(String s) {
         ResourceLocation rl = (s == null) ? null : ResourceLocation.tryParse(s);
         return (rl == null) ? DEFAULT_LOOT_CAT : rl;
@@ -245,7 +251,20 @@ public class Dungeon {
         for (Room room : rooms) {
             room.addChests(this);
         }
+        scaleSpawners();
         fixRoomContents();
+    }
+
+
+    private void scaleSpawners() {
+        int total = 0;
+        for (Room room : rooms) {
+            total += room.spawners.size();
+            if (Config.spawnerAmount < 1.0) room.thinSpawners(this);
+        }
+        for (double extra = total * (Config.spawnerAmount - 1.0); extra > 0.0 && random.nextDouble() < extra; extra--) {
+            rooms.get(random.nextInt(rooms.realSize()) + 1).addSpawner(this);
+        }
     }
 
 
@@ -254,27 +273,30 @@ public class Dungeon {
      * of type Degree.
      */
     private void applyTheme() {
-        if(Config.allHuge) {
-            size  	= Sizes.HUGE;
-        } else {
-            size   	= theme.sizes.select(random);
-        }
-        outside = theme.outside.select(random);
-        liquids = theme.liquids.select(random);
-        subrooms = theme.subrooms.select(random);
-        islands = theme.islands.select(random);
-        pillars = theme.pillars.select(random);
-        symmetry = theme.symmetry.select(random);
-        variability = theme.variability.select(random);
+        size = Config.dungeonSize.select(theme.sizes, random);
+        outside = Config.OPEN_ROOMS.get().select(theme.outside, random);
+        liquids = Config.POOLS.get().select(theme.liquids, random);
+        subrooms = Config.SIDE_DOORS.get().select(theme.subrooms, random);
+        islands = Config.MINI_ROOMS.get().select(theme.islands, random);
+        pillars = Config.PILLARS.get().select(theme.pillars, random);
+        symmetry = Config.SYMMETRY.get().select(theme.symmetry, random);
+        variability = Config.BLOCK_VARIETY.get().select(theme.variability, random);
         degeneracy = theme.degeneracy.select(random);
-        complexity = theme.complexity.select(random);
-        verticle = theme.verticle.select(random);
+        complexity = Config.COMPLEXITY.get().select(theme.complexity, random);
+        verticle = Config.HEIGHT_CHANGES.get().select(theme.verticle, random);
         entrances = theme.entrances.select(random);
-        fences = theme.fences.select(random);
-        naturals = theme.naturals.select(random);
-        baseHeight = random.nextInt(theme.maxY - theme.minY) + theme.minY;
+        fences = Config.FENCES.get().select(theme.fences, random);
+        naturals = Config.CAVES.get().select(theme.naturals, random);
+        baseHeight = applyDepth(random.nextInt(theme.maxY - theme.minY) + theme.minY);
 
         lootCat = parseLootCat(theme.lootCat);
+    }
+
+
+    private int applyDepth(int height) {
+        boolean underwater = theme.type.contains(ThemeType.WATER) && !Config.oceanAboveWater;
+        int depth = underwater ? Math.max(Config.dungeonDepth, 0) : Config.dungeonDepth;
+        return Math.max(Math.min(height, MIN_HEIGHT), Math.min(height - depth, Math.max(height, MAX_HEIGHT)));
     }
 
 
@@ -284,11 +306,13 @@ public class Dungeon {
     private void makeNodes() {
         //DoomlikeDungeons.profiler.startTask("Creating Node Rooms");
         int i = 0;
-        while (i < numNodes) {
+        for (int tries = 0; i < numNodes && (i == 0 || tries < 1000); tries++) {
             nodes[i] = new Node(random.nextInt(size.width), baseHeight,
                     random.nextInt(size.width), random, this);
             if (nodes[i].hubRoom != null) ++i;
         }
+        numNodes = i;
+        nodes = Arrays.copyOf(nodes, numNodes);
         //DoomlikeDungeons.profiler.endTask("Creating Node Rooms");
     }
 
@@ -541,7 +565,7 @@ public class Dungeon {
      * a degree of NONE by the dungeons theme.
      */
     private void addAnEntrance() {
-        if (theme.entrances.never()) return;
+        if (theme.entrances.never() || Config.entranceStyle == EntranceStyle.NONE) return;
         int which = random.nextInt(nodes.length);
         Room it = nodes[which].hubRoom;
         it.chests.clear();

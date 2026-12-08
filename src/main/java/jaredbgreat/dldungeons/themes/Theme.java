@@ -7,6 +7,7 @@ package jaredbgreat.dldungeons.themes;
 
 
 import jaredbgreat.dldungeons.builder.RegisteredBlock;
+import jaredbgreat.dldungeons.config.Config;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.tags.BiomeTagsProvider;
@@ -255,19 +256,23 @@ public class Theme {
 
 
 	public static Theme getOverworldTheme(RandomSource random, Holder<Biome> biome) {
-		Theme output;
+		List<Theme> options;
 		if(biome.is(BiomeTags.IS_NETHER)) {
-			if(netherThemes.isEmpty()) return null;
-			output = netherThemes.get(random.nextInt(netherThemes.size()));
+			options = netherThemes;
 		} else if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN)) {
-			if(oceanicThemes.isEmpty()) return null;
-			output = oceanicThemes.get(random.nextInt(oceanicThemes.size()));
+			options = oceanicThemes;
 		} else {
 			if(overworldThemes.isEmpty()) return PLACEHOLDER_THEME;
-			output = overworldThemes.get(random.nextInt(overworldThemes.size()));
+			options = overworldThemes;
 		}
-		if(output == null) output = PLACEHOLDER_THEME;
-		return output;
+		options = options.stream().filter(theme -> !Config.disabledThemes.contains(theme.name)).toList();
+		return options.isEmpty() ? null : options.get(random.nextInt(options.size()));
+	}
+
+
+	public List<String> getMobs(int level) {
+		return allMobs[level].stream()
+				.filter(mob -> !Config.disabledMobs.contains(Config.fullName(mob, "minecraft"))).toList();
 	}
 
 
