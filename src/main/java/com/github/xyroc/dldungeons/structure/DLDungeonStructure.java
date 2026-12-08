@@ -4,11 +4,13 @@ import com.github.xyroc.dldungeons.DLDungeons;
 import com.github.xyroc.dldungeons.init.ModStructureTypes;
 import com.github.xyroc.dldungeons.structure.piece.DLDungeonPiece;
 import com.mojang.serialization.MapCodec;
+import jaredbgreat.dldungeons.config.Config;
 import jaredbgreat.dldungeons.planner.Dungeon;
 import jaredbgreat.dldungeons.util.cache.Coords;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -33,6 +35,8 @@ public class DLDungeonStructure extends Structure {
         // However, there is no need to check the biome at the exact spot. Minecraft does that for us.
         // If we decide to use this spot, we return an Optional holding a "generation stub" here. If not, return an empty optional.
 
+        if (context.chunkPos().getChessboardDistance(ChunkPos.ZERO) < Config.spawnDistance) return Optional.empty();
+
         final int chunkCenterX = context.chunkPos().getBlockX(7);
         final int chunkCenterZ = context.chunkPos().getBlockZ(7);
         final int chunkCenterGroundHeight = context.chunkGenerator()
@@ -55,6 +59,7 @@ public class DLDungeonStructure extends Structure {
             } catch (Throwable e) {
                 throw new RuntimeException(e);
             }
+            if (dungeon.theme == null) return;
             final BoundingBox boundingBox = new BoundingBox(
                     dungeon.map.origenX,
                     context.heightAccessor().getMinBuildHeight(),

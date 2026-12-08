@@ -7,6 +7,7 @@ package jaredbgreat.dldungeons.pieces.entrances;
  */
 
 import jaredbgreat.dldungeons.builder.RegisteredBlock;
+import jaredbgreat.dldungeons.config.Config;
 import jaredbgreat.dldungeons.planner.Dungeon;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
@@ -37,7 +38,8 @@ public class SpiralStair extends AbstractEntrance {
 		BlockState lslab = STAIR_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.BOTTOM);
 		for(int i = bottom; i < top; i++) {
 			int sx, sz;
-			RegisteredBlock.place(world, wx, i, wz, dungeon.wallBlock1);
+			if(Config.stairPillar) RegisteredBlock.place(world, wx, i, wz, dungeon.wallBlock1);
+			else RegisteredBlock.deleteBlock(world, wx, i, wz);
 			switch (side) {
 			case 0:
 				RegisteredBlock.placeBlock(world, wx+1, i, wz,   lslab, 0, 3);

@@ -27,6 +27,7 @@ public class DLDungeons {
         modEventBus.addListener(this::commonSetup);
 
         ModStructureTypes.STRUCTURE_TYPES.register(modEventBus);
+        ModStructureTypes.PLACEMENT_TYPES.register(modEventBus);
         ModStructurePieceTypes.STRUCTURE_PIECE_TYPES.register(modEventBus);
         ModLoot.LOOT_ENTRIES.register(modEventBus);
 

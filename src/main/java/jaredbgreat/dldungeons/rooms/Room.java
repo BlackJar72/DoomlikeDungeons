@@ -2,6 +2,7 @@ package jaredbgreat.dldungeons.rooms;
 
 import jaredbgreat.dldungeons.config.Config;
 import jaredbgreat.dldungeons.config.Difficulty;
+import jaredbgreat.dldungeons.config.EntranceStyle;
 import jaredbgreat.dldungeons.pieces.Doorway;
 import jaredbgreat.dldungeons.pieces.Shapes;
 import jaredbgreat.dldungeons.pieces.Spawner;
@@ -130,7 +131,8 @@ public class Room extends AbstractRoom {
         isNode = (previous == null);
         isSubroom = (parent != null);
         hasEntrance = (isNode && !Config.singleEntrance
-                && dungeon.entrances.use(dungeon.random));
+                && dungeon.entrances.use(dungeon.random)
+                && Config.entranceStyle != EntranceStyle.NONE);
         if (hasEntrance) dungeon.numEntrances++;
         hasSpawners = false;
 
@@ -225,7 +227,8 @@ public class Room extends AbstractRoom {
      */
     public void addEntrance(Dungeon dungeon) {
         int type;
-        if(Config.easyFind) type = 1;
+        if(Config.entranceStyle.type >= 0) type = Config.entranceStyle.type;
+        else if(Config.easyFind) type = 1;
         else if (dungeon.variability.use(dungeon.random)) type = dungeon.random.nextInt(3);
         else type = dungeon.entrancePref;
 
@@ -325,36 +328,18 @@ public class Room extends AbstractRoom {
             tmp = Math.max((endX - beginX), (endZ - beginZ));
             num = dungeon.random.nextInt(2 + (tmp / 8)) + 1;
             for (int i = 0; i < num; i++) {
-                for(int j = 0; j < 10; j ++) {
-                    tmp = (endX - beginX - 3);
-                    x = dungeon.random.nextInt(tmp) + beginX + 2;
-                    tmp = (endZ - beginZ - 3);
-                    z = dungeon.random.nextInt(tmp) + beginZ + 2;
-                    if (dungeon.random.nextInt(4) == 0) y = dungeon.map.ceilY[x][z];
-                    else y = dungeon.map.floorY[x][z];
-                    if(notOccupiedBySpawner(x, y, z)) {
-                        int lev = levAdjust(Difficulty.getDifficulty().moblevel(dungeon.random), dungeon);
-                        if (lev >= 0) {
-                            mob = dungeon.theme.allMobs[lev].get(dungeon.random.nextInt(dungeon.theme.allMobs[lev].size()));
-                            Spawner s = new Spawner(x, y, z, id, lev, mob);
-                            spawners.add(s);
-                            dungeon.spawners.addSpawner(s);
-
-                            break;
-                        }
-                    }
-                }
+                addSpawner(dungeon);
             }
         } else {
             tmp = (endX - beginX) / 2;
             x = dungeon.random.nextInt(tmp) + beginX + (tmp / 2);
             tmp = (endZ - beginZ) / 2;
             z = dungeon.random.nextInt(tmp) + beginZ + (tmp / 2);
-            if (dungeon.random.nextInt(4) == 0) y = dungeon.map.floorY[x][z];
+            if (dungeon.random.nextInt(4) == 0 || !Config.ceilingSpawners) y = dungeon.map.floorY[x][z];
             else y = dungeon.map.ceilY[x][z];
             int lev = levAdjust(Difficulty.getDifficulty().moblevel(dungeon.random), dungeon);
             if (lev >= 0) {
-                mob = dungeon.theme.allMobs[lev].get(dungeon.random.nextInt(dungeon.theme.allMobs[lev].size()));
+                mob = pickMob(lev, dungeon);
                 Spawner s = new Spawner(x, y, z, id, lev, mob);
                 spawners.add(s);
                 dungeon.spawners.addSpawner(s);
@@ -363,17 +348,50 @@ public class Room extends AbstractRoom {
         if (isNode && !hasEntrance) {
             x = (int) realX;
             z = (int) realZ;
-            if(dungeon.map.isLiquid(x, z)) {
+            if(dungeon.map.isLiquid(x, z) && Config.ceilingSpawners) {
                 y = dungeon.map.ceilY[x][z];
             } else {
                 y = dungeon.map.floorY[x][z] - 1;
             }
             int lev = levAdjust(Difficulty.getDifficulty().nodelevel(dungeon.random), dungeon);
             if (lev >= 0) {
-                mob = dungeon.theme.allMobs[lev].get(dungeon.random.nextInt(dungeon.theme.allMobs[lev].size()));
+                mob = pickMob(lev, dungeon);
                 spawners.add(new Spawner(x, y, z, id, lev, mob));
             }
         }
+    }
+
+
+    public void addSpawner(Dungeon dungeon) {
+        Difficulty difficulty = Difficulty.getDifficulty();
+        if(hasEntrance && !difficulty.entrancemobs) return;
+        for(int i = 0; i < 10; i++) {
+            int x = dungeon.random.nextInt(endX - beginX - 3) + beginX + 2;
+            int z = dungeon.random.nextInt(endZ - beginZ - 3) + beginZ + 2;
+            int y = dungeon.map.floorY[x][z];
+            if(dungeon.random.nextInt(4) == 0 && Config.ceilingSpawners) y = dungeon.map.ceilY[x][z];
+            if(notOccupiedBySpawner(x, y, z) && notOccupiedByChest(x, y, z)) {
+                int lev = levAdjust(difficulty.moblevel(dungeon.random), dungeon);
+                if(lev >= 0) {
+                    Spawner s = new Spawner(x, y, z, id, lev, pickMob(lev, dungeon));
+                    spawners.add(s);
+                    dungeon.spawners.addSpawner(s);
+                    return;
+                }
+            }
+        }
+    }
+
+
+    public void thinSpawners(Dungeon dungeon) {
+        spawners.removeIf(s -> isNode && s.getX() == (int) realX && s.getZ() == (int) realZ
+                ? Config.spawnerAmount <= 0.0 : dungeon.random.nextDouble() >= Config.spawnerAmount);
+    }
+
+
+    private String pickMob(int lev, Dungeon dungeon) {
+        List<String> mobs = dungeon.theme.getMobs(lev);
+        return mobs.get(dungeon.random.nextInt(mobs.size()));
     }
 
 
@@ -386,7 +404,7 @@ public class Room extends AbstractRoom {
      * @return
      */
     private int levAdjust(int lev, Dungeon dungeon) {
-        while (dungeon.theme.allMobs[lev].isEmpty()) {
+        while (dungeon.theme.getMobs(lev).isEmpty()) {
             lev--;
             if (lev < 0) return -1;
         }
@@ -423,51 +441,42 @@ public class Room extends AbstractRoom {
             lev--;
         }
         lev += lootBonus;
-        int x, y, z, tmp, num;
-        if (!hasSpawners) {
-            tmp = (endX - beginX - 3);
-            x = dungeon.random.nextInt(tmp) + beginX + 2;
-            tmp = (endZ - beginZ - 3);
-            z = dungeon.random.nextInt(tmp) + beginZ + 2;
-            y = dungeon.map.floorY[x][z];
-            chests.add(new Chest(x, y, z, 0, ChestType.WEAK));
-        } else if (dungeon.random.nextBoolean() && !isNode) {
-            for(int i = 0; i < 10; i++) {
-                tmp = (endX - beginX - 3);
-                x = dungeon.random.nextInt(tmp) + beginX + 2;
-                tmp = (endZ - beginZ - 3);
-                z = dungeon.random.nextInt(tmp) + beginZ + 2;
-                y = dungeon.map.floorY[x][z];
-                if(notOccupiedBySpawner(x, y, z) && notOccupiedByChest(x, y, z)) {
-                    chests.add(new Chest(x, y, z, lev + dungeon.random.nextInt(2), ChestType.BASIC));
-                    break;
-                }
-            }
+        int x, y, z, num;
+        if (!hasSpawners || (dungeon.random.nextBoolean() && !isNode)) {
+            addChest(dungeon, lev);
         } else {
             int ms = Math.max(n, 2);
             if (isNode) num = Math.min(ms, dungeon.random.nextInt(2 + (ms / 2)) + 2);
             else num = dungeon.random.nextInt(1 + (ms / 2)) + 1;
             //Try up to 10 times to place the chest, then give up
             for (int i = 0; i < num; i++) {
-                for(int j = 0; j < 10; j++) {
-                    tmp = (endX - beginX - 3);
-                    x = dungeon.random.nextInt(tmp) + beginX + 2;
-                    tmp = (endZ - beginZ - 3);
-                    z = dungeon.random.nextInt(tmp) + beginZ + 2;
-                    y = dungeon.map.floorY[x][z];
-                    if (notOccupiedBySpawner(x, y, z) && notOccupiedByChest(x, y, z)) {
-                        chests.add(new Chest(x, y, z, lev + dungeon.random.nextInt(2), ChestType.BASIC));
-                        break;
-                    }
-                }
+                addChest(dungeon, lev);
             }
         }
-        if (isNode && !hasEntrance) {
+        if (Config.chestAmount < 1.0) chests.removeIf(chest -> dungeon.random.nextDouble() >= Config.chestAmount);
+        for (double extra = chests.size() * (Config.chestAmount - 1.0); extra > 0.0 && dungeon.random.nextDouble() < extra; extra--) {
+            addChest(dungeon, lev);
+        }
+        if (isNode && !hasEntrance && Config.chestAmount > 0.0) {
             x = (int) realX;
             z = (int) realZ;
             y = dungeon.map.floorY[x][z];
             chests.add(new Chest(x, y, z, lev + dungeon.random.nextInt(2), ChestType.TREASURE)
                     .setWithBoss(trueBoss));
+        }
+    }
+
+
+    private void addChest(Dungeon dungeon, int lev) {
+        for(int i = 0; i < 10; i++) {
+            int x = dungeon.random.nextInt(endX - beginX - 3) + beginX + 2;
+            int z = dungeon.random.nextInt(endZ - beginZ - 3) + beginZ + 2;
+            int y = dungeon.map.floorY[x][z];
+            if(notOccupiedBySpawner(x, y, z) && notOccupiedByChest(x, y, z)) {
+                chests.add(hasSpawners ? new Chest(x, y, z, lev + dungeon.random.nextInt(2), ChestType.BASIC)
+                        : new Chest(x, y, z, 0, ChestType.WEAK));
+                return;
+            }
         }
     }
 
