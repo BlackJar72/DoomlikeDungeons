@@ -22,8 +22,8 @@ public class SpiralStair extends AbstractEntrance {
 	
 	@Override
 	public void build(Dungeon dungeon, World world) {
-		int wx = x + (dungeon.map.chunkX * 16) - (dungeon.map.room.length / 2) + 8;
-		int wz = z + (dungeon.map.chunkZ * 16) - (dungeon.map.room.length / 2) + 8;
+		int wx = x + dungeon.map.shiftX;
+		int wz = z + dungeon.map.shiftZ;
 		int bottom = dungeon.map.floorY[x][z];
 		int top = world.getActualHeight();
 		//int top = world.getChunkFromChunkCoords(wx / 16, wz / 16).getHeight(wx, wz);

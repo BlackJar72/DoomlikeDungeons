@@ -364,6 +364,7 @@ public class ThemeReader {
 		while((line = instream.readLine()) != null) {
 			if(line.length() < 2) continue;
 			if(line.charAt(0) == '#') continue;
+			line = line.replaceFirst("^([^:]+:[^:,;=\\s]+):(\\d+)(?=[\\s,;=]+\\d+[\\s,;=]+\\d)", "$1($2)");
 			tokens = new Tokenizer(line, " ,;:\t\n\r\f=");
 			if(!tokens.hasMoreTokens()) continue;
 			type = tokens.nextToken().toLowerCase();

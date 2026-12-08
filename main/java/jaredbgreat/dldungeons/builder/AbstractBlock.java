@@ -12,11 +12,6 @@ public abstract class AbstractBlock implements IBlockPlacer {
 	public static final Block portal1 = (Block)Block.getBlockFromName("end_portal_frame");
 	public static final Block portal2 = (Block)Block.getBlockFromName("end_portal");
 	public static final Block bedrock = Blocks.BEDROCK;
-	public static final int chestid   = Block.getIdFromBlock(chest);
-	public static final int spawnerid = Block.getIdFromBlock(spawner);
-	public static final int portal1id = Block.getIdFromBlock(portal1);
-	public static final int portal2id = Block.getIdFromBlock(portal2);
-	public static final int bedrockId = Block.getIdFromBlock(bedrock);
 
 	/**
 	 * True if the block is one that should not be built over; specifically a chest,
@@ -29,9 +24,9 @@ public abstract class AbstractBlock implements IBlockPlacer {
 	 * @return
 	 */
 	public static boolean isProtectedBlock(World world, int x, int y, int z) {
-		int block = Block.getIdFromBlock(world.getBlockState(new BlockPos(x, y, z)).getBlock());
-		return (block == chestid || block == spawnerid  
-				|| block == portal1id || block == portal2id || block == bedrockId);
+		Block block = world.getBlockState(new BlockPos(x, y, z)).getBlock();
+		return (block == chest || block == spawner  
+				|| block == portal1 || block == portal2 || block == bedrock);
 	}
 	
 	

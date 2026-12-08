@@ -30,8 +30,8 @@ public class TopRoom extends AbstractEntrance {
 	@Override
 	public void build(Dungeon dungeon, World world) {
 		//DoomlikeDungeons.profiler.startTask("Generating Top Room Numbers (TopRoom)");
-		wx = x + (dungeon.map.chunkX * 16) - (dungeon.map.room.length / 2) + 8;
-		wz = z + (dungeon.map.chunkZ * 16) - (dungeon.map.room.length / 2) + 8;
+		wx = x + dungeon.map.shiftX;
+		wz = z + dungeon.map.shiftZ;
 		bottom = dungeon.map.floorY[x][z];
 		top = world.getActualHeight();
 		while(!RegisteredBlock.isGroundBlock(world, wx, top, wz)) top--;

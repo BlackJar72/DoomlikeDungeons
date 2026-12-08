@@ -145,32 +145,32 @@ public class AStar2 extends AStar {
 		// Below should probably be a method call, but stingy with overhead 
 		x = src.x - 1; z = src.z;
 		if(x >= x1 && x <= x2) {
-			nextEdge = new Step2(x, z, src, end, dungeon);
 			if(spt[x][z] == null) {
+				nextEdge = new Step2(x, z, src, end, dungeon);
 				spt[x][z] = nextEdge;
 				edges.add(nextEdge);
 			}
 		}
 		x = src.x + 1; z = src.z;
 		if(x >= x1 && x <= x2)  {
-			nextEdge = new Step2(x, z, src, end, dungeon);
 			if(spt[x][z] == null) {
+				nextEdge = new Step2(x, z, src, end, dungeon);
 				spt[x][z] = nextEdge;
 				edges.add(nextEdge);
 			}
 		}
 		x = src.x; z = src.z - 1;
 		if(z >= z1 && z <= z2) {
-			nextEdge = new Step2(x, z, src, end, dungeon);
 			if(spt[x][z] == null) {
+				nextEdge = new Step2(x, z, src, end, dungeon);
 				spt[x][z] = nextEdge;
 				edges.add(nextEdge);
 			}
 		}
 		x = src.x; z = src.z + 1;
 		if(z >= z1 && z <= z2)  {
-			nextEdge = new Step2(x, z, src, end, dungeon);
 			if(spt[x][z] == null) {
+				nextEdge = new Step2(x, z, src, end, dungeon);
 				spt[x][z] = nextEdge;
 				edges.add(nextEdge);
 			}

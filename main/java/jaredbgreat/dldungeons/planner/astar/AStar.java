@@ -157,32 +157,32 @@ public class AStar {
 		int x, z;
 		x = src.x - 1; z = src.z;
 		if(x >= x1) {
-			nextEdge = new Step(x, z, src, end, dungeon);
 			if((spt[x][z] == null)) {
+				nextEdge = new Step(x, z, src, end, dungeon);
 				spt[x][z] = nextEdge;
 				edges.add(nextEdge);
 			}
 		}
 		x = src.x + 1; z = src.z;
 		if(x >= x1 && x <= x2)  {
-			nextEdge = new Step(x, z, src, end, dungeon);
 			if((spt[x][z] == null)) {
+				nextEdge = new Step(x, z, src, end, dungeon);
 				spt[x][z] = nextEdge;
 				edges.add(nextEdge);
 			}
 		}
 		x = src.x; z = src.z - 1;
 		if(z >= z1 && z <= z2) {
-			nextEdge = new Step(x, z, src, end, dungeon);
 			if((spt[x][z] == null)) {
+				nextEdge = new Step(x, z, src, end, dungeon);
 				spt[x][z] = nextEdge;
 				edges.add(nextEdge);
 			}
 		}
 		x = src.x; z = src.z + 1;
 		if(z >= z1 && z <= z2)  {
-			nextEdge = new Step(x, z, src, end, dungeon);
 			if((spt[x][z] == null)) {
+				nextEdge = new Step(x, z, src, end, dungeon);
 				spt[x][z] = nextEdge;
 				edges.add(nextEdge);
 			}

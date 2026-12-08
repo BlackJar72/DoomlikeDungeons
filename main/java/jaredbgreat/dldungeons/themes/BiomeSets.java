@@ -499,8 +499,7 @@ public class BiomeSets {
     		return null;
     	} else {
     		use.addAll(set);
-    		for(Theme theme : use) {
-    		}
+    		use.sort((a, b) -> a.name.compareTo(b.name));
     		Theme theme = use.get((random.nextInt(use.size())));
     		return theme;
     	}

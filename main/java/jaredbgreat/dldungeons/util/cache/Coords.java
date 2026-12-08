@@ -21,7 +21,7 @@ public final class Coords implements Comparable<Coords> {
 	public boolean equals(Object other) {
         if(other instanceof Coords) {
                 Coords o = (Coords)other;
-                return ((o.x == x) && (o.z == z));
+                return ((o.x == x) && (o.z == z) && (o.d == d));
         }
         return false;
 	}

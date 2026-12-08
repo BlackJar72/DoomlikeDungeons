@@ -12,21 +12,27 @@ import static jaredbgreat.dldungeons.builder.RegisteredBlock.placeBlock;
 import static jaredbgreat.dldungeons.builder.RegisteredBlock.quartz;
 
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import jaredbgreat.dldungeons.DoomlikeDungeons;
 import jaredbgreat.dldungeons.api.DLDEvent;
 import jaredbgreat.dldungeons.planner.Dungeon;
 import jaredbgreat.dldungeons.util.cache.Coords;
-import jaredbgreat.dldungeons.util.cache.WeakCache;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 
 
 public class Builder {
-	private static final WeakCache<Dungeon> DUNGEON_CACHE = new WeakCache<>();	
+	private static final Map<Coords, Dungeon> DUNGEON_CACHE = new LinkedHashMap<Coords, Dungeon>(16, 0.75f, true) {
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<Coords, Dungeon> eldest) {
+			return size() > 32;
+		}
+	};
 	
 	private static boolean debugPole = false;
 	
@@ -90,11 +96,16 @@ public class Builder {
 		Dungeon dungeon = DUNGEON_CACHE.get(dc);
 		if(dungeon == null) {
 			dungeon = new Dungeon(world, dc);
-			DUNGEON_CACHE.add(dungeon);
+			DUNGEON_CACHE.put(dc, dungeon);
 		}
-		if(dungeon != null) {
+		if(dungeon.theme != null) {
 			dungeon.map.buildInChunk(dungeon, cx, cz);
 		}
+	}
+	
+	
+	public static void clearCache() {
+		DUNGEON_CACHE.clear();
 	}
 	
 	

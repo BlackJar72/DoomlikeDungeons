@@ -131,8 +131,7 @@ private RegisteredBlock(BlockFamily family) throws NoSuchElementException {
 	 * @param block
 	 */
 	public static void place(World world, int x, int y, int z, int block) {
-		if(!isProtectedBlock(world, x, y, z)) 
-				registry.get(block).place(world, x, y, z);
+		registry.get(block).place(world, x, y, z);
 	}
 	
 	
@@ -270,16 +269,14 @@ private RegisteredBlock(BlockFamily family) throws NoSuchElementException {
 	 * @param flooded
 	 */
 	public static void deleteBlock(World world, int x, int y, int z, boolean flooded) {
-		if(isProtectedBlock(world, x, y, z)) return;
 		if(flooded) placeBlock(world, x, y, z, water); 
-		else world.setBlockToAir(new BlockPos(x, y, z));
+		else deleteBlock(world, x, y, z);
 	}
 	
 	
 	public static void deleteBlock(World world, int x, int y, int z, int block) {
-		if(isProtectedBlock(world, x, y, z)) return;
 		if(block > 0) registry.get(block).place(world, x, y, z); 
-		else world.setBlockToAir(new BlockPos(x, y, z));
+		else deleteBlock(world, x, y, z);
 	}
 	
 	

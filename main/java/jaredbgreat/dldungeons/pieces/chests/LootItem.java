@@ -210,14 +210,10 @@ public class LootItem {
 	public ItemStack getStack(Random random) {
 		ItemStack out;
 		if(max <= min) {
-			if(item instanceof Item)  out = new ItemStack(item, max);
-			else                      out = new ItemStack(item, max);
+			out = new ItemStack(item, max);
 		}
 		else {
-			if(item instanceof Item) 
-				out = new ItemStack(item, random.nextInt(max - min) + min +1);
-			else 
-				out = new ItemStack(item, random.nextInt(max - min) + min +1);
+			out = new ItemStack(item, random.nextInt(max - min + 1) + min);
 		}
 		if(out.getItem() == null) {
 			return null;

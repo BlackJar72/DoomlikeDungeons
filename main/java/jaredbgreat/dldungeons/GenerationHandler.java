@@ -23,7 +23,10 @@ import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.IWorldGenerator;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
 /**
@@ -44,6 +47,13 @@ public class GenerationHandler implements IWorldGenerator {
 	
 	public GenerationHandler() {
 		GameRegistry.registerWorldGenerator(this, 100);
+		MinecraftForge.EVENT_BUS.register(this);
+	}
+	
+	
+	@SubscribeEvent
+	public void onWorldUnload(WorldEvent.Unload event) {
+		if(!event.getWorld().isRemote) Builder.clearCache();
 	}
 	
 	
@@ -116,12 +126,6 @@ public class GenerationHandler implements IWorldGenerator {
 	
 	
 	private boolean isDungeonCenter(World world, long seed, int chunkX, int chunkZ, int dim) { 
-		boolean blockedBiome = false;
-		Set<Type> types = BiomeDictionary.getTypes((world.getBiome(new BlockPos(chunkX * 16, 63, chunkZ * 16))));
-		for(Type type : types) {			
-			blockedBiome = ConfigHandler.biomeExclusions.contains(type) || blockedBiome;
-		}
-		if(blockedBiome) return false;
 		if((dimensions.contains(Integer.valueOf(world.provider.getDimension())) != ConfigHandler.positiveDims)) return false;
 		if((Math.abs(chunkX - (world.getSpawnPoint().getX() / 16)) < minXZ) 
 				|| (Math.abs(chunkZ - (world.getSpawnPoint().getZ() / 16)) < minXZ)) return false;		
@@ -132,7 +136,12 @@ public class GenerationHandler implements IWorldGenerator {
 		int zrand = mrand.nextInt();
 		int xuse = ((chunkX + xrand) % factor);
 		int zuse = ((chunkZ + zrand) % factor);
-		return (xuse == 0) && (zuse == 0);
+		if((xuse != 0) || (zuse != 0)) return false;
+		Set<Type> types = BiomeDictionary.getTypes((world.getBiome(new BlockPos(chunkX * 16, 63, chunkZ * 16))));
+		for(Type type : types) {
+			if(ConfigHandler.biomeExclusions.contains(type)) return false;
+		}
+		return true;
 	}
 	
 	
