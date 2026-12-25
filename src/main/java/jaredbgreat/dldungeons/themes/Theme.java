@@ -65,10 +65,6 @@ public class Theme {
 		BlockCats(int i) { index = 1; }
 	}
 
-	/**
-	 * Default theme used for every dungeon, because it's simpler.
-	 * After all, this is just a Proof of Concept!
-	 */
 	public static final Theme PLACEHOLDER_THEME = new Theme();
 
 	public static final ConcurrentHashMap<String, Theme> themeMap = new ConcurrentHashMap<>();
@@ -119,8 +115,8 @@ public class Theme {
 	public Element liquids;		// Quantity of water / lava pools
 	public Element subrooms;	// Rooms budding of from the main one
 	public Element islands;		// Rooms inside rooms	
-	public Element pillars;		// Uh, pillars / columns, duh!
-	public Element fences;		// Uh, fences, duh!
+	public Element pillars;
+	public Element fences;
 	public Element symmetry;	// How symmetrical rooms are (technically, chance of axis mirroring)
 	public Element variability;	// Inconsistency, that chance of using a different style in some place
 	public Element degeneracy;	// Chance of walls / ceilings not spawning over air blocks (idea taken from Greymerk)
@@ -356,11 +352,7 @@ public class Theme {
 	}
 
 
-	private ArrayList printListDebug(ArrayList list) {/*
-		System.out.println(list);
-		for(Object o : list) {
-			System.out.println(" \t " + o);
-		}*/
+	private ArrayList printListDebug(ArrayList list) {
 		return list;
 	}
 	

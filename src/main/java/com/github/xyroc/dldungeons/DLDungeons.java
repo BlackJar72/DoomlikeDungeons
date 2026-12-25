@@ -17,7 +17,6 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 
-// The value here should match an entry in the META-INF/mods.toml file
 @Mod(DLDungeons.MODID)
 public class DLDungeons {
     public static final String MODID = "dldungeonsjbg";
@@ -27,23 +26,18 @@ public class DLDungeons {
         FMLJavaModLoadingContext context = FMLJavaModLoadingContext.get();
         IEventBus modEventBus = context.getModEventBus();
 
-        // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
         ModLoot.LOOT_ENTRIES.register(modEventBus);
 
         IEventBus forgeEventBus = MinecraftForge.EVENT_BUS;
 
-        // Register ourselves for server and other game events we are interested in
         forgeEventBus.addListener(this::onAddReloadListener);
 
-        // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        // Register structure types.
         ModStructureTypes.init();
-        // Register structure piece types.
         ModStructurePieceTypes.init();
 
     }

@@ -111,7 +111,6 @@ public final class Rectangle {
 		int drop;
 		if(dungeon.theme.type.contains(ThemeType.SWAMP)) drop = 1;
 		else drop = 2;
-		//System.out.println("Writing rectange.");
 		if(invertX) {
 			xbegin = (byte)(sx - ((sdimx * xdim) / 2.0f) - (xcoord * sdimx));
 			xend   = (byte)(sx + ((sdimx * xdim) / 2.0f) - (xcoord * sdimx));
@@ -135,7 +134,6 @@ public final class Rectangle {
 						dungeon.map.unsetLiquid(j, k);
 						dungeon.map.nFloorY[j][k] = nFloorY;
 					}
-				//System.out.println("Rectangle has been drawn.");
 		}
 	
 	
@@ -268,10 +266,10 @@ public final class Rectangle {
 	/***********************/
 
 	
-	// Rectangle (Works)	
+	// Rectangle
 	public static final Rectangle simple      = new Rectangle(1.0f, 1.0f, 0.0f, 0.0f);
 	
-	// 'L' (Works)
+	// 'L'
 	public static final Rectangle lback000    = new Rectangle(0.5f,   1.0f, -0.25f,    0.0f);
 	public static final Rectangle lbottom000  = new Rectangle(0.5f,   0.5f,  0.25f,  -0.25f);
 	public static final Rectangle lback090    = new Rectangle(1.0f,   0.5f,   0.0f,  -0.25f);
@@ -281,13 +279,13 @@ public final class Rectangle {
 	public static final Rectangle lback180    = new Rectangle(1.0f,   0.5f,   0.0f,  -0.25f);
 	public static final Rectangle lbottom180  = new Rectangle(0.5f,   0.5f,  0.25f,   0.25f);
 
-	// 'O' (Works)	
+	// 'O'
 	public static final Rectangle oleft       = new Rectangle(0.3333333333f, 1.0f, -0.3333333333f, 0.0f);
 	public static final Rectangle oright      = new Rectangle(0.3333333333f, 1.0f,  0.3333333333f, 0.0f);
 	public static final Rectangle obottom     = new Rectangle(0.3333333333f, 0.3333333333f, 0.0f, -0.3333333333f);
 	public static final Rectangle otop        = new Rectangle(0.3333333333f, 0.3333333333f, 0.0f,  0.3333333333f);
 
-	// 'T' (I think its working -- not sure out its orientation)...
+	// 'T'
 	public static final Rectangle ttop000     = new Rectangle(1.0f,          0.3333333333f,  0.0f,  0.3333333333f);
 	public static final Rectangle tbottom000  = new Rectangle(0.3333333333f, 0.6666666667f,  0.0f, -0.1666666667f);
 	public static final Rectangle ttop090     = new Rectangle(0.3333333333f, 1.0f,          -0.3333333333f,  0.0f);
@@ -297,7 +295,7 @@ public final class Rectangle {
 	public static final Rectangle ttop270     = new Rectangle(0.3333333333f, 1.0f,           0.3333333333f,  0.0f);
 	public static final Rectangle tbottom270  = new Rectangle(0.6666666667f, 0.3333333333f, -0.1666666667f,  0.0f);
 
-	// 'E' / 'F' (Working)
+	// 'E' / 'F'
 	public static final Rectangle eback000    = new Rectangle(0.3333333333f, 1.0f, -0.3333333333f,  0.0f);
 	public static final Rectangle etop000     = new Rectangle(0.6666666667f, 0.2f,  0.1666666667f,  0.4f);
 	public static final Rectangle emiddle000  = new Rectangle(0.6666666667f, 0.2f,  0.1666666667f,  0.0f);
@@ -315,19 +313,19 @@ public final class Rectangle {
 	public static final Rectangle emiddle270  = new Rectangle(0.2f, 0.6666666667f,  0.0f,  -0.1666666667f);
 	public static final Rectangle ebottom270  = new Rectangle(0.2f, 0.6666666667f, -0.4f,  -0.1666666667f);
 
-	// 'I' / 'H' (Working)
+	// 'I' / 'H'
 	public static final Rectangle itop        = new Rectangle(1.0f, 0.3333333333f, 0.0f,  0.3333333333f);
 	public static final Rectangle imiddle     = new Rectangle(0.3333333333f, 0.3333333333f,  0.0f, 0.0f);
 	public static final Rectangle ibottom     = new Rectangle(1.0f, 0.3333333333f, 0.0f, -0.3333333333f);
 	public static final Rectangle iright      = new Rectangle(0.3333333333f, 1.0f,  0.3333333333f, 0.0f);
 	public static final Rectangle ileft       = new Rectangle(0.3333333333f, 1.0f, -0.3333333333f, 0.0f);
 	
-	// Plus-shape (Works)
+	// Plus-shape
 	public static final Rectangle crosstop    = new Rectangle(0.3333333333f, 0.3333333333f, 0.0f,  0.3333333333f);
 	public static final Rectangle crossmiddle = new Rectangle(1.0f,          0.3333333333f, 0.0f,           0.0f);
 	public static final Rectangle crossbottom = new Rectangle(0.3333333333f, 0.3333333333f, 0.0f, -0.3333333333f);
 	
-	// 'U' (Works)
+	// 'U'
 	public static final Rectangle uleft000    = new Rectangle(0.3333333333f,  0.6666666667f, 
 															 -0.3333333333f,  0.1666666667f);	
 	public static final Rectangle uright000   = new Rectangle(0.3333333333f,  0.6666666667f,  
@@ -353,7 +351,7 @@ public final class Rectangle {
 	public static final Rectangle ubottom270  = new Rectangle(0.3333333333f,  1.0f,             
 															  0.333333333f,   0.0f);
 	
-	// 'S' (Working)
+	// 'S'
 	public static final Rectangle stop000     = new Rectangle(1.0f, 0.2f,  0.0f, -0.4f);
 	public static final Rectangle smiddle000  = new Rectangle(1.0f, 0.2f,  0.0f,  0.0f);
 	public static final Rectangle sbottom000  = new Rectangle(1.0f, 0.2f,  0.0f,  0.4f);

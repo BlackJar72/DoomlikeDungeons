@@ -29,8 +29,6 @@ import java.util.zip.ZipOutputStream;
 public final class BlockSaveHandler {
     private static final String FILE_NAME = "dld_block_data.dat";
 
-    // This seemed like a simple ides, but turned into a convoluted mess (c.f., BlockFamily codec)
-    // So this is why its sometime said that all game code is spaghetti code (eventually it will become such)
 
     private List<String> blocks;
     private List<BlockFamily> blockFamilies;
@@ -57,7 +55,6 @@ public final class BlockSaveHandler {
 
 
     private void handleLoadInstance() {
-        // TODO: These need to be loaded from file, not get them from exist lists
         for(String block : blocks) {
             RegisteredBlock.addOnLoad(block);
         }
@@ -80,7 +77,6 @@ public final class BlockSaveHandler {
     private void handleSaveInstance() {
         blockFamilies = BlockFamily.getFamiliesAsList();
         blocks = RegisteredBlock.getRegisteredNames();
-        // TODO: Write out to save
         DataResult<Tag> saveResults = CODEC.encodeStart(NbtOps.INSTANCE, this);
         saveResults
                 .resultOrPartial(DLDungeons.LOGGER::error)
@@ -92,16 +88,6 @@ public final class BlockSaveHandler {
         System.out.println();
         System.out.println(tag.getAsString());
         System.out.println();
-/*
-        CompoundTag saveData = new CompoundTag();
-        saveData.put("dld_block_data", tag);
-        Path worldPath = Minecraft.getInstance().level.getServer().getWorldPath(LevelResource.ROOT);
-        File saveFile = new File(worldPath.toString() + File.separator + "data" + File.separator + FILE_NAME);
-*/
-
-// I GIVE UP -- FINAL MOD VERSION, back to maintenance mode, only update current mod version to new game versions! (While that is doable.)
-
-
     }
 
 

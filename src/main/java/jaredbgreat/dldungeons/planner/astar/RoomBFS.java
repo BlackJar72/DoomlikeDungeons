@@ -36,10 +36,6 @@ public class RoomBFS {
 		while(!nodes.isEmpty()) {
 			sections.add(search(nodes.get(0)));
 		}
-//		System.out.println("[DLDUNGEONS] Dungeon has " + sections.size()
-//				+ " sections.");
-//		if(sections.size() > 1) System.out.println("[DLDUNGEONS] Dungeon "
-//				+ "is not connected!");
 		return sections;
 	}
 	
