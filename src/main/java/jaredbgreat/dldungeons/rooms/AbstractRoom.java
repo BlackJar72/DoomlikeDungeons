@@ -15,7 +15,7 @@ import jaredbgreat.dldungeons.planner.Dungeon;
  * rooms the types of which are randomly chosen based on dungeon 
  * wide theme-derived variables. 
  */
-public abstract class AbstractRoom /*extends Shape*/ {
+public abstract class AbstractRoom {
 
 
 	public int airBlock;

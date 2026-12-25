@@ -15,7 +15,6 @@ public class Chest {
 
     public static final int LEVELS = 7;
 
-    // Anything thing not public is not package protected;
     // Nothing can be final as that would interfere with deserialization via codec.
     int mx, my, mz;
     protected int level;

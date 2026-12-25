@@ -39,7 +39,6 @@ public class DLDungeonPiece extends StructurePiece {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator chunkGenerator, RandomSource random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
         dungeon.random = random;
-        // Do world generation here.
         dungeon.map.buildInChunk(dungeon, chunkPos.x, chunkPos.z, level);
     }
 

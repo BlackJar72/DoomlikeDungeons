@@ -30,7 +30,6 @@ public class SpiralStair extends AbstractEntrance {
 		int wz = z + shiftZ;
 		int bottom = dungeon.map.floorY[x][z];
 		int top = world.getMaxBuildHeight();
-		//int top = world.getChunkFromChunkCoords(wx / 16, wz / 16).getHeight(wx, wz);
 		while(!RegisteredBlock.isGroundBlock(world, wx, top, wz)) top--;
 		top++;
 		int side = dungeon.random.nextInt(4);

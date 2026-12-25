@@ -17,8 +17,6 @@ public class BlockFamily implements IBlockPlacer {
 	private static final Map<String, BlockFamily> FAMILIES = new ConcurrentHashMap<>();
 
 
-	// FIXME! HELP!!! I need to reload the RegisteredBlocks first to preserve their order, but this to have the BlockFamilies to register!!!
-	// Plan: Load them
 	/**
 	 * For converting to and from NBT; the system for reading JSON is already in place.
 	 */

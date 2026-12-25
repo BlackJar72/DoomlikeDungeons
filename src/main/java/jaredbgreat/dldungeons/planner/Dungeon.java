@@ -153,13 +153,13 @@ public class Dungeon {
     // Planning parameters
     public Sizes size;
 
-    // Not sure if I'll use all of them...
+
     public Degree outside;        // Roofless rooms (also wall-less, but may have fences)
     public Degree liquids;        // Quantity of water / lava pools
     public Degree subrooms;    // Rooms budding of from the main one
     public Degree islands;        // Rooms inside rooms
-    public Degree pillars;        // Uh, pillars / columns, duh!
-    public Degree fences;        // Uh, fences, duh!
+    public Degree pillars;
+    public Degree fences;
     public Degree symmetry;    // How symmetrical rooms are (technically, chance of axis mirroring)
     public Degree variability;    // Inconsistency, that chance of using a different style in some place
     public Degree degeneracy;    // Chance of walls / ceilings not spawning over airblocks (idea taken from Greymerk)
@@ -203,15 +203,6 @@ public class Dungeon {
 
     public Dungeon(RandomSource random, Coords coords, Holder<Biome> biome) throws Throwable {
         final int dim = 0;
-
-        /*
-                biomeHolder.getTagKeys().forEach(biomeTag -> {
-                    // Do stuff with tags.
-                });
-
-        // Check specific tag with known tag key.
-        boolean isForest = biomeHolder.is(BiomeTags.IS_FOREST);
-        */
 
         this.coords = coords;
         int chunkX = coords.getX(), chunkZ = coords.getZ();
@@ -303,7 +294,6 @@ public class Dungeon {
      * Creates all the nodes and store along with a list of node rooms.
      */
     private void makeNodes() {
-        //DoomlikeDungeons.profiler.startTask("Creating Node Rooms");
         int i = 0;
         for (int tries = 0; i < numNodes && (i == 0 || tries < 1000); tries++) {
             nodes[i] = new Node(random.nextInt(size.width), baseHeight,
@@ -312,7 +302,6 @@ public class Dungeon {
         }
         numNodes = i;
         nodes = Arrays.copyOf(nodes, numNodes);
-        //DoomlikeDungeons.profiler.endTask("Creating Node Rooms");
     }
 
 
@@ -347,7 +336,6 @@ public class Dungeon {
      * @throws Throwable
      */
     private void connectNodesSparcely() {
-        //DoomlikeDungeons.profiler.startTask("Connecting Nodes");
         Node first, other;
         ArrayList<Node> connected = new ArrayList<Node>(nodes.length),
                 disconnected = new ArrayList<Node>(nodes.length);
@@ -357,7 +345,6 @@ public class Dungeon {
         }
         while (!disconnected.isEmpty()) {
             if (rooms.realSize() >= size.maxRooms) {
-                //DoomlikeDungeons.profiler.endTask("Connecting Nodes");
                 return;
             }
             first = connected.get(random.nextInt(connected.size()));
@@ -366,7 +353,6 @@ public class Dungeon {
             connected.add(other);
             disconnected.remove(other);
         }
-        //DoomlikeDungeons.profiler.endTask("Connecting Nodes");
     }
 
 
@@ -440,7 +426,6 @@ public class Dungeon {
      */
     private void fixRoomContents() {
         for (Room room : rooms) {
-            //addChestBlocks(room);
             addTEsToChunks(room);
             DoorChecker.processDoors1(this, room);
         }
@@ -530,7 +515,6 @@ public class Dungeon {
      */
     private void addEntrance(Room room, WorldGenLevel world) {
         if (!room.hasEntrance) return;
-        //DoomlikeDungeons.profiler.startTask("Adding Entrances");
         int entrance;
         if (variability.use(random)) entrance = random.nextInt(3);
         else entrance = entrancePref;
@@ -538,23 +522,16 @@ public class Dungeon {
 
         switch (entrance) {
             case 0:
-                //DoomlikeDungeons.profiler.startTask("Adding Sriral Stair");
                 new SpiralStair((int) room.realX, (int) room.realZ).build(this, world, shiftX, shiftZ);
-                //DoomlikeDungeons.profiler.endTask("Adding Sriral Stair");
                 break;
             case 1:
-                //DoomlikeDungeons.profiler.startTask("Adding Top Room");
                 new TopRoom((int) room.realX, (int) room.realZ).build(this, world, shiftX, shiftZ);
-                //DoomlikeDungeons.profiler.endTask("Adding Top Room");
                 break;
             case 2:
             default:
-                //DoomlikeDungeons.profiler.startTask("Adding Simple Entrance");
                 new SimpleEntrance((int) room.realX, (int) room.realZ).build(this, world, shiftX, shiftZ);
-                //DoomlikeDungeons.profiler.endTask("Adding Simple Entrance");
                 break;
         }
-        //DoomlikeDungeons.profiler.endTask("Adding Entrances");
     }
 
 

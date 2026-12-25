@@ -16,14 +16,12 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import org.slf4j.Logger;
 
-// The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(DLDungeons.MODID)
 public class DLDungeons {
     public static final String MODID = "dldungeonsjbg";
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public DLDungeons(IEventBus modEventBus, ModContainer modContainer) {
-        // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
 
         ModStructureTypes.STRUCTURE_TYPES.register(modEventBus);
@@ -33,10 +31,8 @@ public class DLDungeons {
 
         IEventBus forgeEventBus = NeoForge.EVENT_BUS;
 
-        // Register ourselves for server and other game events we are interested in
         forgeEventBus.addListener(this::onAddReloadListener);
 
-        // Register our mod's ModConfigSpec so that NeoForge can create and load the config file for us
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
