@@ -4,14 +4,13 @@ package jaredbgreat.dldungeons.pieces;
 /* 
  * Doomlike Dungeons by is licensed the MIT License
  * Copyright (c) 2014-2018 Jared Blackburn
- */	
+ */
 
 
 import jaredbgreat.dldungeons.planner.Dungeon;
 import jaredbgreat.dldungeons.rooms.Room;
 import jaredbgreat.dldungeons.themes.ThemeFlags;
 import jaredbgreat.dldungeons.themes.ThemeType;
-
 
 /**
  * The building block for more complex shape-primitives represented 
@@ -56,8 +55,8 @@ public final class Rectangle {
 	 * @param invertX
 	 * @param invertZ
 	 */
-	public void drawLiquid(Dungeon dungeon, Room room, float sx, float sz, float sdimx, float sdimz, 
-			boolean invertX, boolean invertZ) {
+	public void drawLiquid(Dungeon dungeon, Room room, float sx, float sz, float sdimx, float sdimz,
+						   boolean invertX, boolean invertZ) {
 		int drop;
 		if(dungeon.theme.flags.contains(ThemeFlags.SWAMPY)) drop = 1;
 		else drop = 2;
@@ -86,7 +85,7 @@ public final class Rectangle {
 						if(dungeon.map.room[j][k] != room.id) continue;
 						if(dungeon.map.floorY[j][k] > room.floorY) dungeon.map.floorY[j][k] = (byte)room.floorY;
 						dungeon.map.floorY[j][k] = (byte)(room.floorY - drop);
-						dungeon.map.hasLiquid[j][k] = true;
+						dungeon.map.setLiquid(j, k);
 						byte nFloorY = dungeon.map.nFloorY[j][k] < dungeon.map.floorY[j][k] ? 
 								dungeon.map.nFloorY[j][k] : dungeon.map.floorY[j][k];
 						dungeon.map.nFloorY[j][k] = nFloorY;
@@ -133,7 +132,7 @@ public final class Rectangle {
 						byte nFloorY = dungeon.map.nFloorY[j][k] < dungeon.map.floorY[j][k] ? 
 								dungeon.map.nFloorY[j][k] : dungeon.map.floorY[j][k];
 						dungeon.map.floorY[j][k] += drop;
-						dungeon.map.hasLiquid[j][k] = false;
+						dungeon.map.unsetLiquid(j, k);
 						dungeon.map.nFloorY[j][k] = nFloorY;
 					}
 				//System.out.println("Rectangle has been drawn.");
@@ -174,7 +173,7 @@ public final class Rectangle {
 					for(byte j = xbegin; j < xend; j++) {
 						if((j < 0) || (j >= dungeon.size.width) || (k < 0) || (k >= dungeon.size.width)) continue;
 						if(dungeon.map.room[j][k] != room.id) continue;
-						dungeon.map.isWall[j][k] = true;
+						dungeon.map.setWall(j, k);
 					}
 		}
 	
@@ -212,7 +211,7 @@ public final class Rectangle {
 				for(byte k = zbegin; k < zend; k++) 
 					for(byte j = xbegin; j < xend; j++) {
 						if((j < 0) || (j >= dungeon.size.width) || (k < 0) || (k >= dungeon.size.width)) continue;
-						dungeon.map.isWall[j][k] = false;
+						dungeon.map.unsetWall(j, k);
 					}
 		}
 	
@@ -256,7 +255,7 @@ public final class Rectangle {
 						if((j < 0) || (j >= dungeon.size.width) || (k < 0) || (k >= dungeon.size.width)) continue;
 						if(dungeon.map.room[j][k] != room.id) continue;
 						dungeon.map.floorY[j][k] = floorY;
-						dungeon.map.hasLiquid[j][k] = false;
+						dungeon.map.unsetLiquid(j, k);
 					}
 		}
 		

@@ -8,8 +8,6 @@ package jaredbgreat.dldungeons.pieces;
 
 
 import jaredbgreat.dldungeons.planner.Symmetry;
-
-import java.util.EnumSet;
 import java.util.Random;
 
 import static jaredbgreat.dldungeons.pieces.Shape.*;

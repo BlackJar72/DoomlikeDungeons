@@ -5,7 +5,8 @@ package jaredbgreat.dldungeons.planner;
  * Copyright (c) 2014-2018 Jared Blackburn
  */	
 
-import jaredbgreat.dldungeons.ConfigHandler;
+
+import jaredbgreat.dldungeons.config.Difficulty;
 import jaredbgreat.dldungeons.pieces.Spawner;
 
 import java.util.ArrayList;
@@ -34,14 +35,17 @@ public class SpawnerCounter {
 	
 	
 	public void fixSpawners(Dungeon dungeon, Random random) {
-		int targetNum = dungeonSize / ConfigHandler.difficulty.blocksPerSpawner;
-		targetNum += (targetNum * 
-				Math.max(5, Math.min(0, (random.nextGaussian() + 2)))) / 10;
+		if(list.isEmpty()) return;
+		int targetNum = dungeonSize / Difficulty.getDifficulty().blocksPerSpawner;
+		targetNum = (int) (((float)targetNum *
+				(1.0f + (Math.max(-2f, Math.min(2f, (random.nextGaussian()))) / 10.0f))));
 		int existing = list.size();
+		//System.out.println("DLD: Dungeon Size = " +dungeon.size + "; Culling " + Math.max(0, existing - targetNum)
+		//	+ " spawners (" + ((int)(((float)(Math.max(0, (existing - targetNum)) / (float)existing)) * 100.0f)) + "%)");
 		if(existing <= targetNum) {
 			return;
 		}
-		Collections.shuffle(list, random);
+		Collections.shuffle(list, new Random(random.nextLong()));
 		for(int i = targetNum; i < existing; i++) {
 			Spawner s = list.get(i);
 			dungeon.rooms.get(s.getRoom()).spawners.remove(s);

@@ -4,11 +4,10 @@ package jaredbgreat.dldungeons.planner;
 /* 
  * Doomlike Dungeons by is licensed the MIT License
  * Copyright (c) 2014-2018 Jared Blackburn
- */	
+ */
 
 
 import jaredbgreat.dldungeons.pieces.Shapes;
-
 
 /**
  * And enumeration of possible symmetries for rooms, including:
@@ -46,7 +45,7 @@ public enum Symmetry {
 	public final boolean doubler;
 	
 	
-	public static final Shapes[] allshapes = {Shapes.X, Shapes.L, Shapes.O, Shapes.T, 
+	public static final Shapes[] allshapes = {Shapes.X, Shapes.L, Shapes.O, Shapes.T,
 			Shapes.F, Shapes.E, Shapes.I, Shapes.C, Shapes.U, Shapes.S};
 	public static final Shapes[] xsymmetics = {Shapes.X, Shapes.O, Shapes.E, Shapes.I, Shapes.C};
 	public static final Shapes[] ysymmetics = {Shapes.X, Shapes.O, Shapes.T, Shapes.I, Shapes.C, 

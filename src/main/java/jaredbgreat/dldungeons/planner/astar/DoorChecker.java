@@ -45,7 +45,6 @@ public class DoorChecker {
 	 * Dungeon.  That is, it will check to see if its both inside
 	 * the dungeons and has a room value other than zero.
 	 * 
-	 * @param tile
 	 * @return boolean for if tile is inside a room in the dungeon
 	 */
 	public static boolean validateTile(Dungeon dungeon, int x, int z) {
@@ -143,29 +142,29 @@ public class DoorChecker {
 			return;
 		}
 		for(Doorway door : room.doors) {
-			if(dungeon.map.astared[door.x][door.z]) continue;
+			if(dungeon.map.isAStar(door.x, door.z)) continue;
 			if(door.xOriented) {
-				if(dungeon.map.isWall[door.x+1][door.z] || 
-						dungeon.map.isWall[door.x-1][door.z])
-					dungeon.map.isDoor[door.x][door.z] = false;
-				if(dungeon.map.hasLiquid[door.x+1][door.z] != 
-						dungeon.map.hasLiquid[door.x-1][door.z])
-					dungeon.map.isDoor[door.x][door.z] = false;
-				if(dungeon.map.hasLiquid[door.x+1][door.z]) {
-					dungeon.map.hasLiquid[door.x][door.z] = true;
-					if(dungeon.theme.flags.contains(ThemeFlags.SWAMPY)) 
+				if(dungeon.map.isWall(door.x+1, door.z) ||
+						dungeon.map.isWall(door.x-1, door.z))
+					dungeon.map.unsetDoor(door.x, door.z);
+				if(dungeon.map.isLiquid(door.x+1, door.z) !=
+						dungeon.map.isLiquid(door.x-1, door.z))
+					dungeon.map.unsetDoor(door.x, door.z);
+				if(dungeon.map.isLiquid(door.x+1, door.z)) {
+					dungeon.map.setLiquid(door.x, door.z);
+					if(dungeon.theme.flags.contains(ThemeFlags.SWAMPY))
 							dungeon.map.floorY[door.x][door.z] = (byte) (room.floorY - 1);
 					else dungeon.map.floorY[door.x][door.z] = (byte) (room.floorY - 2);
 				}
 			} else {
-				if(dungeon.map.isWall[door.x][door.z+1] || 
-						dungeon.map.isWall[door.x][door.z-1])
-					dungeon.map.isDoor[door.x][door.z] = false;
-				if(dungeon.map.hasLiquid[door.x][door.z+1] != 
-						dungeon.map.hasLiquid[door.x][door.z-1])
-					dungeon.map.isDoor[door.x][door.z] = false;
-				if(dungeon.map.hasLiquid[door.x][door.z+1]) {
-					dungeon.map.hasLiquid[door.x][door.z] = true;
+				if(dungeon.map.isWall(door.x, door.z+1) ||
+						dungeon.map.isWall(door.x, door.z-1))
+					dungeon.map.unsetDoor(door.x, door.z);
+				if(dungeon.map.isLiquid(door.x, door.z+1) !=
+						dungeon.map.isLiquid(door.x, door.z-1))
+					dungeon.map.unsetDoor(door.x, door.z);
+				if(dungeon.map.isLiquid(door.x, door.z+1)) {
+					dungeon.map.setLiquid(door.x, door.z);
 					if(dungeon.theme.flags.contains(ThemeFlags.SWAMPY)) 
 							dungeon.map.floorY[door.x][door.z] = (byte) (room.floorY - 1);
 					else dungeon.map.floorY[door.x][door.z] = (byte) (room.floorY - 2);
@@ -182,7 +181,7 @@ public class DoorChecker {
 			valid = validateDoor(dungeon, door);
 			if(!valid) {
 				invalid.add(door);
-				dungeon.map.isDoor[door.x][door.z] = false;
+				dungeon.map.unsetDoor(door.x, door.z);
 			} else {
 				door.prioritize(dungeon, room.id); // Will only be run on valid doors
 				room.addToConnections(door);
@@ -205,7 +204,7 @@ public class DoorChecker {
 	
 	
 	public static void processDoors2(Dungeon dungeon, Room room) {
-		room.topDoors = makeConnectionList(room, dungeon.random);
+		room.topDoors = makeConnectionList(room, new Random(dungeon.random.nextLong()));
 		for(Doorway exit : room.topDoors) {
 			exit.priority -= 16;			
 			dungeon.rooms.get(getOtherRoom(exit, room, dungeon))

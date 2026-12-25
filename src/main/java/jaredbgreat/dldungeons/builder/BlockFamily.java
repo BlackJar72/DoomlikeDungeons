@@ -1,54 +1,111 @@
 package jaredbgreat.dldungeons.builder;
 
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.function.Consumer;
-
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.WorldGenLevel;
 
-import jaredbgreat.dldungeons.Info;
-import net.minecraft.world.ISeedReader;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 
 public class BlockFamily implements IBlockPlacer {
-	private static final Map<String, BlockFamily> FAMILIES = new HashMap<>();	
-	
-	private final String name;
-	private final IBlockPlacer[] blocks;
-	private	static Random random;	
-	
-	
+	private static final Map<String, BlockFamily> FAMILIES = new ConcurrentHashMap<>();
+
+
+	// FIXME! HELP!!! I need to reload the RegisteredBlocks first to preserve their order, but this to have the BlockFamilies to register!!!
+	// Plan: Load them
+	/**
+	 * For converting to and from NBT; the system for reading JSON is already in place.
+	 */
+	public static final Codec<BlockFamily> CODEC = RecordCodecBuilder.create(instance -> instance
+			.group(
+					Codec.STRING.fieldOf("name").forGetter(family -> family.name),
+					Codec.STRING.listOf().fieldOf("blocks").forGetter((family
+							-> BlockSaveHandler.stringsToList(family.blocks)))
+			)
+			.apply(instance, (name, blocks) -> {
+				List<String> blockNames = blocks;
+				BlockFamily family = FAMILIES.get(name);
+				if(family == null) { // This really should not happen, but handling it just in case
+					family = new BlockFamily(name, Arrays.asList(new IBlockPlacer[blockNames.size()]));
+					for (int i = 0; i < family.blocks.length; i++) {
+						family.blocks[i] = RegisteredBlock.get(RegisteredBlock.add(blockNames.get(i)));
+					}
+				} else {
+					IBlockPlacer[] familyBlocks = new IBlockPlacer[blockNames.size()];
+					for (int i = 0; i < family.blocks.length; i++) {
+						familyBlocks[i] = RegisteredBlock.get(RegisteredBlock.add(blockNames.get(i)));
+					}
+					family.blocks = familyBlocks;
+				}
+
+				return family;
+			}));
+
+
+
+	public final String name;
+	private volatile IBlockPlacer[] blocks;
+
+
+	/**
+	 * This constructor is used to create new block families from the JSON files from data packs.
+	 *
+	 * @param name
+	 * @param theBlocks
+	 */
 	private BlockFamily(String name, List<IBlockPlacer> theBlocks) {
 		this.name = name;
 		blocks = theBlocks.toArray(new IBlockPlacer[theBlocks.size()]);
-		random = new Random();
+	}
+
+
+	/**
+	 * This is used to create empty block families that during loading from a save;
+	 * these can then be populated with blocks when reading the from a data pack.
+	 *
+	 * @param name
+	 */
+	private BlockFamily(String name) {
+		this.name = name;
+		blocks = new IBlockPlacer[0];
+	}
+
+
+	/**
+	 * Use to set the blocks for a block family that has been loaded from a save.
+	 *
+	 * @param theBlocks
+	 */
+	private void setBlocks(List<IBlockPlacer> theBlocks) {
+		blocks = theBlocks.toArray(new IBlockPlacer[theBlocks.size()]);
+	}
+
+
+	/**
+	 * Use to set the blocks for a block family that has been loaded from a save.
+	 *
+	 * @param theBlocks
+	 */
+	private void setBlocks(IBlockPlacer[] theBlocks) {
+		blocks = theBlocks;
 	}
 	
 	
-	public static void setRadnom(Random r) {
-		random = r;
-	}
-	
-	
+	@Override
 	public String getName() {
 		return name;
 	}
 
 	
 	@Override
-	public void placeNoMeta(ISeedReader world, int x, int y, int z) {
-		blocks[random.nextInt(blocks.length)].placeNoMeta(world, x, y, z);
-	}
-
-	
-	@Override
-	public void place(ISeedReader world, int x, int y, int z) {
-		blocks[random.nextInt(blocks.length)].place(world, x, y, z);
+	public void place(WorldGenLevel world, BlockPos pos) {
+		blocks[world.getRandom().nextInt(blocks.length)].place(world, pos);
 	}
 	
 	
@@ -75,14 +132,13 @@ public class BlockFamily implements IBlockPlacer {
 	
 	
 	public static BlockFamily makeBlockFamily(String json) {
-		JsonParser parser = new JsonParser();
-		JsonObject data = parser.parse(json).getAsJsonObject();		
+		JsonObject data = new JsonParser().parse(json).getAsJsonObject();
 		String name;
-		List<IBlockPlacer> blocks = new LinkedList<>(); 
+		List<IBlockPlacer> blocks = new LinkedList<>();
 		if(data.has("name")) {
 			name = "$" + data.get("name").getAsString();
 		} else {
-			throw new RuntimeException(Info.LOG_NAME + " tried to load BlockFamily with no Name!");
+			throw new RuntimeException("tried to load BlockFamily with no Name!");
 		}
 		if(data.has("blocks")) {
 			data.get("blocks").getAsJsonArray().forEach(new Consumer<JsonElement>(){
@@ -92,14 +148,44 @@ public class BlockFamily implements IBlockPlacer {
 					blocks.add(RegisteredBlock.getPlacer(id));
 				}});;
 		} else {
-			throw new RuntimeException(Info.LOG_NAME + " tried to load BlockFamily with no blocks!");			
+			throw new RuntimeException("tried to load BlockFamily with no blocks!");
 		}
 		if(blocks.isEmpty()) {
-			throw new RuntimeException(Info.LOG_NAME + " tried to load BlockFamily empty block list!");			
-		}		
-		BlockFamily out = new BlockFamily(name, blocks); 
-		FAMILIES.put(name, out);
+			throw new RuntimeException("tried to load BlockFamily empty block list!");
+		}
+		BlockFamily out = FAMILIES.get(name);
+		if(out == null) {
+			out = new BlockFamily(name, blocks);
+			FAMILIES.put(name, out);
+		} else {
+			out.setBlocks(blocks);
+		}
 		return out;
+	}
+
+
+	public static BlockFamily loadBlockFamily(String name) {
+		BlockFamily family = FAMILIES.get(name);
+		if(family == null) {
+			family = new BlockFamily(name);
+			FAMILIES.put(name, family);
+		}
+		return family;
+	}
+
+
+	public boolean isEmpty() {
+		return ((blocks == null) || blocks.length < 1);
+	}
+
+
+	public static void addFromLoad(BlockFamily family) {
+		BlockFamily existing = FAMILIES.get(family.name);
+		if(existing ==  null) {
+			FAMILIES.put(family.name, family);
+		} else {
+			existing.setBlocks(family.blocks);
+		}
 	}
 	
 	
@@ -108,9 +194,10 @@ public class BlockFamily implements IBlockPlacer {
 	}
 
 
-	@Override
-	public Object getContents() {
-		return blocks;
+	public static List<BlockFamily> getFamiliesAsList() {
+		ArrayList<BlockFamily> output = new ArrayList<>(FAMILIES.size());
+        output.addAll(FAMILIES.values());
+		return output;
 	}
 
 }

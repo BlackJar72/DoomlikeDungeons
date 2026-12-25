@@ -4,12 +4,13 @@ package jaredbgreat.dldungeons.planner;
 /* 
  * Doomlike Dungeons by is licensed the MIT License
  * Copyright (c) 2014-2018 Jared Blackburn
- */	
+ */
 
 
+import jaredbgreat.dldungeons.config.Config;
 import jaredbgreat.dldungeons.rooms.AbstractRoom;
 import jaredbgreat.dldungeons.rooms.Room;
-
+import jaredbgreat.dldungeons.themes.ThemeType;
 
 /**
  * These "seeds" represent a potential Room.
@@ -21,6 +22,9 @@ import jaredbgreat.dldungeons.rooms.Room;
  * dimension (x and z).
  */
 public class RoomSeed {
+	
+	private static final int MAX_CEILING = Byte.MAX_VALUE - 1;
+	private static final int MAX_UNDERWATER_CEILING = 58;
 	
 	private int w = 0;
 	private int lowEdge, highEdge;
@@ -51,7 +55,7 @@ public class RoomSeed {
 	 * @param previous
 	 * @return A new room, or null if a room is not created
 	 */
-	public Room growRoom(int xdim, int zdim, int height, 
+	public Room growRoom(int xdim, int zdim, int height,
 						 Dungeon dungeon, Room parent, Room previous) {
 		if(dungeon.rooms.size() >= dungeon.size.maxRooms) return null;
 		if(dungeon.random.nextBoolean()) 
@@ -92,6 +96,8 @@ public class RoomSeed {
 		if(parent == null) {
 			container = 0;
 			w = 0;
+			xdim = scaleSize(xdim);
+			zdim = scaleSize(zdim);
 		}
 		else {
 			container = parent.id;
@@ -141,7 +147,7 @@ public class RoomSeed {
 		}
 		else {
 			dungeon.roomCount++;
-			return AbstractRoom.makeRoom(beginX, endX, beginZ, endZ, y, y + height, dungeon, parent, previous);	
+			return AbstractRoom.makeRoom(beginX, endX, beginZ, endZ, y, scaleCeiling(height, dungeon), dungeon, parent, previous);
 		}
 	}
 	
@@ -178,6 +184,8 @@ public class RoomSeed {
 		if(parent == null) {
 			container = 0;
 			w = 0;
+			xdim = scaleSize(xdim);
+			zdim = scaleSize(zdim);
 		}
 		else {
 			container = parent.id;
@@ -227,7 +235,20 @@ public class RoomSeed {
 		}
 		else {
 			dungeon.roomCount++;
-			return AbstractRoom.makeRoom(beginX, endX, beginZ, endZ, y, y + height, dungeon, parent, previous);		
+			return AbstractRoom.makeRoom(beginX, endX, beginZ, endZ, y, scaleCeiling(height, dungeon), dungeon, parent, previous);		
 		}
+	}
+
+
+	private static int scaleSize(int dim) {
+		return Math.max(6, (int) Math.round(dim * Config.roomSize));
+	}
+
+
+	private int scaleCeiling(int height, Dungeon dungeon) {
+		int scaled = Math.max(2, (int) Math.round(height * Config.roomHeight));
+		boolean underwater = dungeon.theme.type.contains(ThemeType.WATER) && !Config.oceanAboveWater;
+		int highest = underwater ? MAX_UNDERWATER_CEILING : MAX_CEILING;
+		return Math.min(y + scaled, Math.max(y + height, highest));
 	}
 }

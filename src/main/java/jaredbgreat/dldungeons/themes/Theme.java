@@ -1,19 +1,20 @@
 package jaredbgreat.dldungeons.themes;
 
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.HashSet;
-
 /* 
  * Doomlike Dungeons by is licensed the MIT License
  * Copyright (c) 2014-2018 Jared Blackburn
- */		
+ */
 
 
 import jaredbgreat.dldungeons.builder.RegisteredBlock;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome.Category;
-import net.minecraftforge.common.BiomeDictionary.Type;
+import jaredbgreat.dldungeons.config.Config;
+import java.util.stream.Collectors;
+import net.minecraft.world.level.biome.Biome;
+
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 
 /**
@@ -35,15 +36,63 @@ import net.minecraftforge.common.BiomeDictionary.Type;
  *
  */
 public class Theme {
+
+	public enum BlockCats {
+		AIR (0),
+		WALLS (1),
+		CAVEWALLS (2),
+		FLOORS (3),
+		CEILINGS (4),
+		FENCING (5),
+		LIQUIDS (6),
+		PILLARBLOCK (7);
+
+		int index;
+
+		BlockCats(int i) { index = 1; }
+	}
+
+	/**
+	 * Default theme used for every dungeon, because it's simpler.
+	 * After all, this is just a Proof of Concept!
+	 */
+	public static final Theme PLACEHOLDER_THEME = new Theme();
+
+	public static final ConcurrentHashMap<String, Theme> themeMap = new ConcurrentHashMap<>();
+	public static final CopyOnWriteArrayList<Theme> themes = new CopyOnWriteArrayList<>();
+	public static final CopyOnWriteArrayList<Theme> overworldThemes = new CopyOnWriteArrayList<>();
+	public static final CopyOnWriteArrayList<Theme> oceanicThemes = new CopyOnWriteArrayList<>();
+	public static final CopyOnWriteArrayList<Theme> netherThemes = new CopyOnWriteArrayList<>();
+
+	static {
+		PLACEHOLDER_THEME.air = makeBlockList(new String[] {"minecraft:air"});
+		PLACEHOLDER_THEME.walls = makeBlockList(new String[] {"minecraft:stone_bricks"});
+		PLACEHOLDER_THEME.caveWalls = makeBlockList(new String[] {"minecraft:cobblestone"});
+		PLACEHOLDER_THEME.floors = makeBlockList(new String[] {"minecraft:cracked_stone_bricks"});
+		PLACEHOLDER_THEME.ceilings = makeBlockList(new String[] {"minecraft:bricks"});
+		PLACEHOLDER_THEME.fencing = makeBlockList(new String[] {"minecraft:air"});
+		PLACEHOLDER_THEME.liquid = makeBlockList(new String[] {"minecraft:water"});
+		PLACEHOLDER_THEME.pillarBlock = makeBlockList(new String[] {"minecraft:oak_planks"});
+
+		// No, these will not all be default themes -- though probably all will appear in at least one
+		PLACEHOLDER_THEME.commonMobs.add("minecraft:zombie");
+		PLACEHOLDER_THEME.commonMobs.add("minecraft:skeleton");
+		PLACEHOLDER_THEME.commonMobs.add("minecraft:spider");
+		PLACEHOLDER_THEME.hardMobs.add("minecraft:creeper");
+		PLACEHOLDER_THEME.hardMobs.add("minecraft:enderman");
+		PLACEHOLDER_THEME.hardMobs.add("minecraft:cave_spider");
+		PLACEHOLDER_THEME.hardMobs.add("minecraft:husk");
+		PLACEHOLDER_THEME.hardMobs.add("minecraft:stray");
+		PLACEHOLDER_THEME.hardMobs.add("minecraft:pillager");
+		PLACEHOLDER_THEME.bruteMobs.add("minecraft:witch");
+		PLACEHOLDER_THEME.bruteMobs.add("minecraft:ravager");
+		PLACEHOLDER_THEME.eliteMobs.add("minecraft:ravager");
+		PLACEHOLDER_THEME.bossMobs.add("minecraft:warden");
+	}
 	
 	public String name;
 	public int version = 0;
-	
-	public HashSet<Category> biomes = new HashSet<Category>(); // Biome type white list
-	
-	public HashSet<Biome> biomewl = new HashSet<>();  // Specific biome white list
-	public HashSet<Biome> biomebl  = new HashSet<>(); // Specific biome black list
-	
+
 	public EnumSet<ThemeType> type  = EnumSet.noneOf(ThemeType.class);
 	public EnumSet<ThemeFlags> flags = EnumSet.noneOf(ThemeFlags.class);
 	
@@ -75,7 +124,6 @@ public class Theme {
 	public int[] fencing;
 	public int[] liquid;
 	public int[] pillarBlock;
-	public int[] dimensionWhitelist;
 
 	public ArrayList<String> commonMobs = new ArrayList<String>();
 	public ArrayList<String> hardMobs = new ArrayList<String>();
@@ -90,7 +138,7 @@ public class Theme {
 	public Theme() {
 		minY = 10;
 		maxY = 50;
-		buildFoundation = false;
+		buildFoundation = true;
 		sizes = new SizeElement(2, 5, 10, 5, 1);	
 		outside = new Element(25,  0,  0,  0,  0,  0);
 		liquids = new Element(1,  30, 50, 20, 10,  0);
@@ -113,12 +161,116 @@ public class Theme {
 		fencing = makeBlockList(new String[]{});
 		liquid = makeBlockList(new String[]{});
 		pillarBlock = makeBlockList(new String[]{});
-		dimensionWhitelist = new int[0];
-		lootCat = "chests.cfg";
+		lootCat = "dldungeonsjbg:chests";
 		
 		fixMobs();
 	}
-	
+
+
+	public int[] getBlockType(BlockCats category) {
+        switch (category) {
+			case AIR:
+				return air;
+			case WALLS:
+				return walls;
+			case CAVEWALLS:
+				return  caveWalls;
+			case FLOORS:
+				return  floors;
+			case CEILINGS:
+				return ceilings;
+			case FENCING:
+				return fencing;
+			case LIQUIDS:
+				return liquid;
+			case PILLARBLOCK:
+				return pillarBlock;
+			default: return null;
+        }
+	}
+
+
+	public int[] setBlockType(BlockCats category, int[] data) {
+		switch (category) {
+			case AIR:
+				air = data;
+				return air;
+			case WALLS:
+				walls = data;
+				return walls;
+			case CAVEWALLS:
+				caveWalls = data;
+				return  caveWalls;
+			case FLOORS:
+				floors = data;
+				return  floors;
+			case CEILINGS:
+				ceilings = data;
+				return ceilings;
+			case FENCING:
+				fencing = data;
+				return fencing;
+			case LIQUIDS:
+				liquid = data;
+				return liquid;
+			case PILLARBLOCK:
+				pillarBlock = data;
+				return pillarBlock;
+			default: return null;
+		}
+	}
+
+
+
+	public static CompletableFuture<Void> SortThemes() {
+		themes.clear();
+		for(String key : themeMap.keySet()) {
+			themes.add(themeMap.get(key));
+		}
+		return CompletableFuture.runAsync(() -> {
+			for (Theme theme : themes) {
+				System.out.println("DLD: Sorting theme " + theme.name);
+				if (theme.flags.contains(ThemeFlags.OCEANIC)) {
+					oceanicThemes.add(theme);
+				} else if (theme.flags.contains(ThemeFlags.NETHER)) {
+					netherThemes.add(theme);
+				} else {
+					overworldThemes.add(theme);
+				}
+			}
+		});
+	}
+
+
+	public static Theme getOverworldTheme(Random random, Biome biome) {
+		List<Theme> options;
+		if(biome.getBiomeCategory() == Biome.BiomeCategory.NETHER) {
+			options = netherThemes;
+		} else if (biome.getBiomeCategory() == Biome.BiomeCategory.OCEAN) {
+			options = oceanicThemes;
+		} else {
+			if(overworldThemes.isEmpty()) return PLACEHOLDER_THEME;
+			options = overworldThemes;
+		}
+		options = options.stream().filter(theme -> !Config.disabledThemes.contains(theme.name)).collect(Collectors.toList());
+		return options.isEmpty() ? null : options.get(random.nextInt(options.size()));
+	}
+
+
+	public List<String> getMobs(int level) {
+		return allMobs[level].stream()
+				.filter(mob -> !Config.disabledMobs.contains(Config.fullName(mob, "minecraft"))).collect(Collectors.toList());
+	}
+
+
+	public static void purgeThemes() {
+		themeMap.clear();
+		themes.clear();
+		overworldThemes.clear();
+		netherThemes.clear();
+		oceanicThemes.clear();
+	}
+
 	
 	/**
 	 * Add a mob to the list of mobs at the given difficulty level.
@@ -143,7 +295,6 @@ public class Theme {
 		default:
 			System.err.println("[DLDUNGEONS] Failed to add mob " + mob + " to theme " 
 					+ name + ", illegal difficulty level " + level + " (use 0 to 3).");
-			return;
 		}
 	}
 	
@@ -190,23 +341,14 @@ public class Theme {
 		allMobs[3] = printListDebug(eliteMobs);
 		allMobs[4] = printListDebug(bossMobs);
 	}
-	
-	
+
+
 	private ArrayList printListDebug(ArrayList list) {/*
 		System.out.println(list);
 		for(Object o : list) {
 			System.out.println(" \t " + o);
 		}*/
 		return list;
-	}
-	
-	
-	/**
-	 * Register the theme with biome types it should and 
-	 * should never appear in.
-	 */
-	public void biomeRegister() {
-		BiomeSets.registerTheme(this);
 	}
 	
 	

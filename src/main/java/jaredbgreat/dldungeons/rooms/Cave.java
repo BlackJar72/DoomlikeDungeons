@@ -3,11 +3,10 @@ package jaredbgreat.dldungeons.rooms;
 /* 
  * Doomlike Dungeons by is licensed the MIT License
  * Copyright (c) 2014-2018 Jared Blackburn
- */	
+ */
 
 
 import jaredbgreat.dldungeons.planner.Dungeon;
-
 
 /**
  * This class represents alternative caves created by cellular automata 
@@ -63,7 +62,7 @@ public class Cave extends Room {
 		for(int i = 0; i < xSize; i++) {
 			for(int j = 0; j < zSize; j++) {
 				if(cells[0][i][j] == 1) {
-					dungeon.map.isWall[i + beginX][j  + beginZ] = true;
+					dungeon.map.setWall(i + beginX, j  + beginZ);
 				}
 			}
 		}
@@ -91,8 +90,8 @@ public class Cave extends Room {
 			for(int i = (int)realX -2; i < ((int)realX + 2); i++)
 					for(int j = (int)realZ - 2; j < ((int)realZ + 2); j++) {
 						dungeon.map.floorY[i][j] = (byte)floorY;
-						dungeon.map.hasLiquid[i][j] = false;
-						dungeon.map.isWall[i][j] = false;
+						dungeon.map.unsetLiquid(i, j);
+						dungeon.map.unsetWall(i, j);
 					}
 		}
 		if(parent == null) {
@@ -100,10 +99,8 @@ public class Cave extends Room {
 		}
 		if(dungeon.naturals.use(dungeon.random) || !dungeon.variability.use(dungeon.random)) {
 			for(int i = beginX; i < endX; i++) {
-				for(int j = beginZ; j < endZ; j++) {				
-					dungeon.map.wall[i][j] = caveBlock;				
-					dungeon.map.floor[i][j] = caveBlock;				
-					dungeon.map.ceiling[i][j] = caveBlock;
+				for(int j = beginZ; j < endZ; j++) {
+					wallBlock1 = floorBlock = cielingBlock = caveBlock;
 				}
 			}
 		}

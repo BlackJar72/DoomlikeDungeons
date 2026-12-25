@@ -3,8 +3,10 @@ package jaredbgreat.dldungeons.themes;
 /* 
  * Doomlike Dungeons by is licensed the MIT License
  * Copyright (c) 2014-2018 Jared Blackburn
- */		
+ */
 
+
+import com.mojang.serialization.Codec;
 
 /**
  * An enumeration of dungeon size categories.
@@ -18,6 +20,8 @@ public enum Sizes implements Autoselectable {
 	MEDIUM	(9,  71,		58,	 20,	4,	2),		//9  5  4
 	LARGE	(11, 87,		82,	 22,	5,	3),		//11 6  5
 	HUGE	(13, 103,      112,  24,	6,	4);		//13 7  6
+
+	public static final Codec<Sizes> CODEC = Codec.INT.xmap(ordinal -> values()[ordinal], Enum::ordinal);
 	
 	public final int chunkWidth;
 	public final int width;		// Distance across the dungeon zone

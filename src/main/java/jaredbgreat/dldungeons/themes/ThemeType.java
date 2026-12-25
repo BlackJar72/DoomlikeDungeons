@@ -6,8 +6,6 @@ package jaredbgreat.dldungeons.themes;
  */	
 
 
-import jaredbgreat.dldungeons.ConfigHandler;
-
 import java.util.ArrayList;
 import java.util.EnumSet;
 
@@ -122,7 +120,6 @@ public enum ThemeType {
 	 * @param theType
 	 */
 	public static void addMobToType(String mob, int level, String theType) {
-		if(ConfigHandler.disableAPI || ConfigHandler.noMobChanges) return;		
 		ArrayList<String> list = type(theType).mobs[level];
 		if(!list.contains(mob)) {
 			list.add(mob);
@@ -139,7 +136,6 @@ public enum ThemeType {
 	 * @param theType
 	 */
 	public static void removeMobFromType(String mob, int level, String theType) {
-		if(ConfigHandler.disableAPI || ConfigHandler.noMobChanges) return;		
 		ArrayList<String> list = type(theType).mobs[level];
 		if(!list.contains(mob))	list.add(mob);
 	}
@@ -154,7 +150,6 @@ public enum ThemeType {
 	 * @param theType
 	 */
 	public static void removeMobFromTypeNow(String mob, int level, String theType) {
-		if(ConfigHandler.disableAPI || ConfigHandler.noMobChanges) return;
 		for(Theme theme : type(theType).themes) {
 			if(!mob.isEmpty()) theme.removeMob(mob, level);
 		}
@@ -170,7 +165,6 @@ public enum ThemeType {
 	 * @param theType
 	 */
 	public static void addMobToTypeNow(String mob, int level, String theType) {
-		if(ConfigHandler.disableAPI || ConfigHandler.noMobChanges) return;
 		for(Theme theme : type(theType).themes) {
 			if(!mob.isEmpty()) theme.addMob(mob, level);
 		}

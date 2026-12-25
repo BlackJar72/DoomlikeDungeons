@@ -4,7 +4,7 @@ package jaredbgreat.dldungeons.planner.features;
 /* 
  * Doomlike Dungeons by is licensed the MIT License
  * Copyright (c) 2014-2018 Jared Blackburn
- */	
+ */
 
 
 import jaredbgreat.dldungeons.planner.Dungeon;
@@ -24,13 +24,13 @@ public class IslandRoom extends FeatureAdder {
 	public IslandRoom(Degree chance) {
 		super(chance);
 	}
-	
-	
-	
+
+
+
 	public boolean addFeature(Dungeon dungeon, Room room) {
 		built = chance.use(dungeon.random);
 		if(built) buildFeature(dungeon, room);
-		return built;	
+		return built;
 	}
 	
 
@@ -70,7 +70,7 @@ public class IslandRoom extends FeatureAdder {
 		int ymod = (dimX <= dimZ) ? (int) Math.sqrt(dimX) : (int) Math.sqrt(dimZ);
 		int height = dungeon.random.nextInt((dungeon.verticle.value / 2) + ymod + 1) + 2;
 		Room created = 
-				new RoomSeed((int)centerX, room.floorY, 
+				new RoomSeed((int)centerX, room.floorY,
 						(int)centerZ).growRoom(dimX, dimZ, height, dungeon, room, room);
 		if(created == null) return false;
 		// Apply Symmetries

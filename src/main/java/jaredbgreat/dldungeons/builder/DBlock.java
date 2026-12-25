@@ -1,46 +1,38 @@
 package jaredbgreat.dldungeons.builder;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.registries.ForgeRegistries;
+
 import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
 
-import jaredbgreat.dldungeons.util.debug.DebugOut;
-import jaredbgreat.dldungeons.util.debug.Logging;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.ISeedReader;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.common.registry.GameRegistry;
-
 public class DBlock extends AbstractBlock {
 	protected BlockState block;
+	protected final String name;
 	
 	
-	DBlock(BlockState block) {
+	DBlock(BlockState block, String name) {
 		this.block = block;
-	}
-	
-	
-	@Override
-	@Deprecated
-	public void placeNoMeta(ISeedReader world, int x, int y, int z) {
-		if(isProtectedBlock(world, x, y, z)) return;
-		BlockPos pos = new BlockPos(x, y, z);
-		//if (MinecraftForge.TERRAIN_GEN_BUS.post(new DLDEvent.PlaceDBlock(world, pos, this))) return;
-		world.setBlock(pos, block, 3);
+		this.name = name;
 	}
 
 	
 	@Override
-	public void place(ISeedReader world, int x, int y, int z) {
-		if(isProtectedBlock(world, x, y, z)) return;
-		BlockPos pos = new BlockPos(x, y, z);
-		//if (MinecraftForge.TERRAIN_GEN_BUS.post(new DLDEvent.PlaceDBlock(world, pos, this))) return;
-		world.setBlock(pos, block, 3);
+	public void place(WorldGenLevel world, BlockPos pos) {
+		if(isProtectedBlock(world, pos)) return;
+		world.setBlock(pos, block, 2);
 	}
-	
-	
+
+	@Override
+	public String getName() {
+		return name;
+	}
+
+
 	/**
 	 * Returns true if the other object is a DBlock the holds the same block with 
 	 * the same meta-data. 
@@ -66,26 +58,22 @@ public class DBlock extends AbstractBlock {
 	public static DBlock makeDBlock(String id) {
 		try {
 			Block theBlock;
-			ResourceLocation name = new ResourceLocation(id);
-			theBlock = GameRegistry.findRegistry(Block.class).getValue(name);
+			StringTokenizer nums = new StringTokenizer(id, ":({[]})");
+			String modid = nums.nextToken();
+			ResourceLocation name = new ResourceLocation(modid
+					+ ":" + nums.nextToken());
+			theBlock = ForgeRegistries.BLOCKS.getValue(name);
 			if(theBlock == null) {
 				String error = "[DLDUNGEONS] ERROR! Block read as \"" + id 
 						+ "\" was was not in registry (returned null).";
-				Logging.logError(error);
 				throw new NoSuchElementException(error);
 			}
-			return new DBlock(theBlock.defaultBlockState());
-		} catch (Exception ex) {
-			//throw new NoSuchElementException("Something was wrong with " + id 
-			//		+ "; could not find all elements.");
-			return null;
+			return new DBlock(theBlock.defaultBlockState(), name.toString());
+		} catch (NoSuchElementException ex) {
+			throw new NoSuchElementException("Something was wrong with " + id 
+					+ "; could not find all elements.");
 		}
 	}
 
-
-	@Override
-	public Object getContents() {
-		return block;
-	}
 
 }

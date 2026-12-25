@@ -1,10 +1,13 @@
 package jaredbgreat.dldungeons.util.cache;
 
+import jaredbgreat.dldungeons.util.math.SpatialHash;
+
 import java.util.Comparator;
 import java.util.List;
 
-import jaredbgreat.dldungeons.util.math.SpatialHash;
-
+/**
+ * @author jared
+ */
 public final class Coords implements Comparable<Coords> {
 	private static final SpatialHash nh = new SpatialHash(0xADD5C0DE);
 	private final int x, z, d;

@@ -4,17 +4,12 @@ package jaredbgreat.dldungeons.pieces;
 /* 
  * Doomlike Dungeons by is licensed the MIT License
  * Copyright (c) 2014-2018 Jared Blackburn
- */	
+ */
 
 
 import jaredbgreat.dldungeons.planner.Dungeon;
 import jaredbgreat.dldungeons.rooms.Room;
-
-import java.util.ArrayList;
-
-import net.minecraft.world.World;
 import static jaredbgreat.dldungeons.pieces.Rectangle.*;
-
 
 /**
  * This class represents shape primitives from which dungeon architecture
@@ -73,8 +68,8 @@ public final class Shape {
 	 * @param invertX
 	 * @param invertZ
 	 */
-	public void drawWalkway(Dungeon dungeon, Room room, float sx, float sz, byte sdimx, byte sdimz, 
-				boolean invertX, boolean invertZ) {
+	public void drawWalkway(Dungeon dungeon, Room room, float sx, float sz, byte sdimx, byte sdimz,
+							boolean invertX, boolean invertZ) {
 		for(Rectangle rect: rectangles) {
 			rect.drawWalkway(dungeon, room, sx, sz, sdimx, sdimz, invertX, invertZ);
 		}

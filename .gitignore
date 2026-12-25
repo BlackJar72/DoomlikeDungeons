@@ -23,3 +23,12 @@ run
 
 # Files from Forge MDK
 forge*changelog.txt
+
+# Referrences
+0ld-DoomlikeDungeons-1.12.2
+ExampleMod
+tmp
+
+# KDE Advanced Text Editor (Kate)
+*.kate-swp
+
