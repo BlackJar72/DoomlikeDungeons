@@ -105,7 +105,6 @@ public class Route {
 	 * @param dungeon
 	 */
 	public void drawConnection(Dungeon dungeon) {
-		//System.out.println("Running drawConnections(Dungeon dungeon)");
 		getGrowthDir(dungeon.random);
 		int height = dungeon.baseHeight;
 		int x = dungeon.random.nextInt(dungeon.size.width);

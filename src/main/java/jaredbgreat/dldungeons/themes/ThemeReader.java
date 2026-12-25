@@ -92,15 +92,14 @@ public class ThemeReader {
      */
     public static void parseTheme(BufferedReader instream, String name)
             throws IOException, NoSuchElementException {
-        //DoomlikeDungeons.profiler.startTask("Parsing theme " + name);
         Theme theme = new Theme();
         theme.name = name;
-        theme.version = 3; // Don't assume old version now
+        theme.version = 3;
         Tokenizer tokens = null;
         int lines = 0;
         String line = null;
         String token;
-        String delimeters = " ,;\t\n\r\f="; // Don't assume old version now; that version can't work since MC1.8
+        String delimeters = " ,;\t\n\r\f=";
         while((line = instream.readLine()) != null) {
             lines++;
             if(line.length() < 2) continue;
@@ -264,11 +263,10 @@ public class ThemeReader {
      */
     public static void parseThemeAppend(BufferedReader instream, String name)
             throws IOException, NoSuchElementException {
-        //DoomlikeDungeons.profiler.startTask("Parsing theme " + name);
         Tokenizer tokens = null;
         String line = null;
         String token;
-        String delimeters = " ,;\t\n\r\f="; // Don't assume old version now; that version can't work since MC1.8
+        String delimeters = " ,;\t\n\r\f=";
         List<Theme> themeList = new ArrayList<>();
         while ((line = instream.readLine()) != null) {
             if(line.length() < 2) continue;

@@ -34,7 +34,6 @@ public class TopRoom extends AbstractEntrance {
 	
 	@Override
 	public void build(Dungeon dungeon, WorldGenLevel world, int shiftX, int shiftZ) {
-		//DoomlikeDungeons.profiler.startTask("Generating Top Room Numbers (TopRoom)");
 		wx = x + shiftX;
 		wz = z + shiftZ;
 		bottom = dungeon.map.floorY[x][z];
@@ -49,7 +48,6 @@ public class TopRoom extends AbstractEntrance {
 		xmax = wx + (xdim / 2);
 		zmin = wz - (zdim / 2);
 		zmax = wz + (zdim / 2);
-		//DoomlikeDungeons.profiler.endTask("Generating Top Room Numbers (TopRoom)");
 		
 		// Build a small building over the entrance
 		boolean ruin = dungeon.random.nextBoolean() || dungeon.degeneracy.use(dungeon.random);
@@ -79,8 +77,6 @@ public class TopRoom extends AbstractEntrance {
 	 * @param world
 	 */
 	private void buidBuilding(Dungeon dungeon, WorldGenLevel world) {
-		//DoomlikeDungeons.profiler.startTask("Generating Building (TopRoom)");
-		//DoomlikeDungeons.profiler.startTask("Generating Floor (TopRoom)");
 		for(int i = xmin + 1; i < xmax; i++) 
 			for(int j = zmin + 1; j < zmax; j++) {
 				RegisteredBlock.place(world, i, top, j, dungeon.floorBlock);
@@ -92,8 +88,6 @@ public class TopRoom extends AbstractEntrance {
 					below--;
 				}
 			}
-		//DoomlikeDungeons.profiler.endTask("Generating Floor (TopRoom)");
-		//DoomlikeDungeons.profiler.startTask("Generating X-Walls (TopRoom)");
 		for(int i = xmin; i <= xmax; i++) {
 			for(int j = top + ydim; j >= top; j--) { 
 				RegisteredBlock.place(world, i, j, zmax, dungeon.wallBlock1);
@@ -115,8 +109,6 @@ public class TopRoom extends AbstractEntrance {
 				below--;
 			}
 		}
-		//DoomlikeDungeons.profiler.endTask("Generating X-Walls (TopRoom)");
-		//DoomlikeDungeons.profiler.startTask("Generating Z-Walls (TopRoom)");
 		for(int i = zmin; i <= zmax; i++) {
 			for(int j = top + ydim; j >= top; j--) { 
 				RegisteredBlock.place(world, xmin, j, i, dungeon.wallBlock1);
@@ -138,14 +130,10 @@ public class TopRoom extends AbstractEntrance {
 				below--;
 			}
 		}
-		//DoomlikeDungeons.profiler.endTask("Generating Z-Walls (TopRoom)");
-		//DoomlikeDungeons.profiler.startTask("Generating Ceilding (TopRoom)");
 		for(int i = xmin; i <= xmax; i++) 
 			for(int j = zmin; j <= zmax; j++) {
 				RegisteredBlock.place(world, i, top + ydim + 1, j, dungeon.cielingBlock);
 			}
-		//DoomlikeDungeons.profiler.endTask("Generating Ceilding (TopRoom)");
-		//DoomlikeDungeons.profiler.endTask("Generating Building (TopRoom)");
 	}
 	
 	
@@ -157,8 +145,6 @@ public class TopRoom extends AbstractEntrance {
 	 * @param world
 	 */
 	private void buildRuin(Dungeon dungeon, WorldGenLevel world) {
-		//DoomlikeDungeons.profiler.startTask("Generating Ruin (TopRoom)");
-		//DoomlikeDungeons.profiler.startTask("Generating Floor (TopRoom)");
 		for(int i = xmin + 1; i < xmax; i++) 
 			for(int j = zmin + 1; j < zmax; j++) {
 				RegisteredBlock.place(world, i, top, j, dungeon.floorBlock);
@@ -168,8 +154,6 @@ public class TopRoom extends AbstractEntrance {
 					below--;
 				}
 			}
-		//DoomlikeDungeons.profiler.endTask("Generating Floor (TopRoom)");
-		//DoomlikeDungeons.profiler.startTask("Generating X-Walls (TopRoom)");
 		for(int i = xmin; i <= xmax; i++) {
 			for(int j = top + ydim - dungeon.random.nextInt(3); j >= top; j--) { 
 				RegisteredBlock.place(world, i, j, zmax, dungeon.wallBlock1);
@@ -191,8 +175,6 @@ public class TopRoom extends AbstractEntrance {
 				below--;
 			}
 		}
-		//DoomlikeDungeons.profiler.endTask("Generating X-Walls (TopRoom)");
-		//DoomlikeDungeons.profiler.startTask("Generating Z-Walls (TopRoom)");
 		for(int i = zmin; i <= zmax; i++) {
 			for(int j = top + ydim - dungeon.random.nextInt(3); j >= top; j--) { 
 				RegisteredBlock.place(world, xmin, j, i, dungeon.wallBlock1);
@@ -214,8 +196,6 @@ public class TopRoom extends AbstractEntrance {
 				below--;
 			}
 		}
-		//DoomlikeDungeons.profiler.endTask("Generating Z-Walls (TopRoom)");
-		//DoomlikeDungeons.profiler.startTask("Generating Ruin (TopRoom)");
 	}
 	
 
@@ -235,7 +215,6 @@ public class TopRoom extends AbstractEntrance {
 	 * @param dungeon
 	 */
 	private void buildLatter(WorldGenLevel world, Dungeon dungeon) {
-		//DoomlikeDungeons.profiler.startTask("Generating Latter (TopRoom)");
 		top += ydim;
 		int side = dungeon.random.nextInt(4);
 		BlockState ladder;
@@ -273,7 +252,6 @@ public class TopRoom extends AbstractEntrance {
 				}
 				break;
 		}	
-		//DoomlikeDungeons.profiler.endTask("Generating Latter (TopRoom)");
 	}
 	
 	
@@ -285,7 +263,6 @@ public class TopRoom extends AbstractEntrance {
 	 * @param dungeon
 	 */
 	private void buildStair(WorldGenLevel world, Dungeon dungeon) {
-		//DoomlikeDungeons.profiler.startTask("Generating Stair (TopRoom)");
 		top++;
 		int side = dungeon.random.nextInt(4);
 		for(int i = bottom; i < top; i++) {
@@ -342,7 +319,6 @@ public class TopRoom extends AbstractEntrance {
 			}
 			side = (side + 1) % 4; 
 		}
-		//DoomlikeDungeons.profiler.endTask("Generating Stair (TopRoom)");
 	}
 	
 }

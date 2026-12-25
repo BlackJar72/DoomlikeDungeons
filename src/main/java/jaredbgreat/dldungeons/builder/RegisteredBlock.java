@@ -56,8 +56,7 @@ public final class RegisteredBlock extends AbstractBlock {
 
 
     /**
-     * Construct a dungeon block using a theme format from version 1.7 of the mod
-     * or newer.
+     * Construct a dungeon block using the theme format.
      *
      * @param id
      */
@@ -83,8 +82,7 @@ public final class RegisteredBlock extends AbstractBlock {
 
 
     /**
-     * Construct a dungeon block using a theme format from version 1.7 of the mod
-     * or newer.
+     * Construct a dungeon block using the theme format.
      */
     private RegisteredBlock(BlockFamily family) throws NoSuchElementException {
         this.name = family.getName();
@@ -140,8 +138,6 @@ public final class RegisteredBlock extends AbstractBlock {
      * Turns a string labeling the block into a DBlock and adds it to the registry if
      * its not already present.  It will return the new DBlocks registry index for
      * use as an internal id.
-     * <p>
-     * This is for use with mod versions newer than 1.7.
      *
      * @param id
      * @return
@@ -183,8 +179,6 @@ public final class RegisteredBlock extends AbstractBlock {
      * Turns a string labeling the block into a DBlock and adds it to the registry if
      * its not already present.  It will return the new DBlocks registry index for
      * use as an internal id.
-     * <p>
-     * This is for use with mod versions newer that 1.7.
      *
      * @return
      * @throws NoSuchElementException
@@ -330,7 +324,6 @@ public final class RegisteredBlock extends AbstractBlock {
     public static boolean isGroundBlock(WorldGenLevel world, int x, int y, int z) {
         boolean output = false;
         BlockState bs = world.getBlockState(new BlockPos(x, y, z));
-        // FIXME: This could probably be done better by creating my own tag holding the union of all thoes checked here!
         return (bs.is(Tags.Blocks.GRAVEL)
                 || bs.is(Tags.Blocks.ORES)
                 || bs.is(Tags.Blocks.GRAVEL)

@@ -177,15 +177,11 @@ public enum ThemeType {
 	 */
 	public static void SyncMobLists() {
 		for(ThemeType current : all) {
-			//System.out.println("[DLD] Trying theme type " + current);
 			if(current.themes.isEmpty()) continue;
-			//System.out.println("[DLD] Adding to theme type " + current);
 			for(Theme theme : current.themes) {
 				for(int i = 0; i < 5; i++) {
-					//System.out.println("[DLD] Starting on theme " + theme);
 					if(current.mobs[i].isEmpty()) continue;
 					for(String mob : current.mobs[i]) {
-							//System.out.println("[DLD] Adding " + mob + "to theme " + theme);
 							theme.addMob(mob, i);							
 						}
 					}

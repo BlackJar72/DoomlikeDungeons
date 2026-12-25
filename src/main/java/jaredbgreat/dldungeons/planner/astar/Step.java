@@ -20,7 +20,6 @@ import jaredbgreat.dldungeons.planner.mapping.Tile;
  *
  */
 public class Step extends Tile implements Comparable<Step> {
-// FIXME: This class has a lot data that turn out to be extraneous
 	
 	int changes;   // Changes made to create a player-passable route
 	int distance;  // Tiles traversed from start to get here

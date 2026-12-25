@@ -37,21 +37,6 @@ public class ChunkFeatures {
 	final List<Spawner> spawners;
 	final List<Chest> chests;
 
-	//public static final Codec<ChunkFeatures> CODEC = Spawner.CODEC.listOf().xmap(ChunkFeatures::new,
-	//		spawners -> spawners.subList(1, spawners.size())
-	//);
-
-	/*
-	public static final Codec<ChunkFeatures> CODEC = RecordCodecBuilder.create(builder -> builder
-			.group(
-					Spawner.CODEC.listOf().xmap(ArrayList::new, spawners -> spawners.subList(0, spawners.size()),
-					Spawner.CODEC.listOf().xmap(ArrayList::new,chests -> chests.subList(0, chests.size())
-			)
-			.apply(builder, (spawners, chests) -> {
-
-			}));
-*/
-
 	public static final Codec<ChunkFeatures> CODEC = RecordCodecBuilder.create(builder -> builder
 			.group(
 					Spawner.CODEC.listOf().fieldOf("spawners").forGetter(chunkFeatures -> chunkFeatures.spawners),
@@ -120,13 +105,11 @@ public class ChunkFeatures {
 	 * 
 	 */
 	private void buildEntrance(Dungeon dungeon, WorldGenLevel world, int shiftX, int shiftZ) {
-		//System.out.println("Might build and entrance...");
 		if((entrance != null) && (entrance.getType() != EntranceType.NONE)) {
 			AbstractEntrance wayIn = entrance.getType().factory.makeEntrance(entrance.getX(), entrance.getZ());
 			wayIn.avoidChunkEdges(shiftX, shiftZ);
 			wayIn.build(dungeon, world, shiftX, shiftZ);
 		}
-		//System.out.println(" \t ...Build and entrance!");
 	}
 	
 	

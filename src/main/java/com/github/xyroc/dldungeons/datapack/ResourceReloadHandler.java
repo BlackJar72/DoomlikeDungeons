@@ -54,8 +54,6 @@ public class ResourceReloadHandler implements PreparableReloadListener {
     private void loadBlockFamilies(ResourceManager resourceManager) {
         loadFilesInDirectory(resourceManager, BLOCK_FAMILIES_DIRECTORY, IS_JSON_FILE, (location, file) -> {
             final ResourceLocation key = keyFromLocation(location, BLOCK_FAMILIES_DIRECTORY, JSON_FILE_ENDING);
-            // Read file from input stream and insert into some data structure for later use.
-            // final BufferedReader reader = new BufferedReader(new InputStreamReader(file));
             ThemeReader.readBlockFamilies(file);
         });
     }
@@ -63,7 +61,6 @@ public class ResourceReloadHandler implements PreparableReloadListener {
     private void loadThemes(ResourceManager resourceManager) {
         loadFilesInDirectory(resourceManager, THEMES_DIRECTORY, IS_CFG_FILE, (location, file) -> {
             final ResourceLocation key = keyFromLocation(location, THEMES_DIRECTORY, CFG_FILE_ENDING);
-            // Read file from input stream and insert into some data structure for later use.
             ThemeReader.readTheme(file, key.toString());
         });
     }
@@ -71,7 +68,6 @@ public class ResourceReloadHandler implements PreparableReloadListener {
     private void loadThemeAppends(ResourceManager resourceManager) {
         loadFilesInDirectory(resourceManager, THEMES_APPENDS_DIRECTORY, IS_CFG_FILE, (location, file) -> {
             final ResourceLocation key = keyFromLocation(location, THEMES_APPENDS_DIRECTORY, CFG_FILE_ENDING);
-            // Read file from input stream and insert into some data structure for later use.
             ThemeReader.appendTheme(file, key.toString());
         });
     }

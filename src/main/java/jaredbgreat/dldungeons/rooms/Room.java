@@ -163,7 +163,6 @@ public class Room extends AbstractRoom {
         }
 
         if (hasEntrance) {
-            //dungeon.map.entrance[midX][midZ] = 1;
             addEntrance(dungeon);
         }
 
@@ -245,7 +244,6 @@ public class Room extends AbstractRoom {
                 entrance = new Entrance(midX, midZ, EntranceType.SIMPLE);
                 break;
         }
-        //DoomlikeDungeons.profiler.endTask("Adding Entrances");
     }
 
 
